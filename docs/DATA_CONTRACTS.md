@@ -741,10 +741,11 @@ rules above: it is geometry + department-style figures (money in current pesos, 
   "vintage": "DANE 2025 · value added 2024p",
   "insets": [{
     "id": "88",
-    "name": "San Andrés y Providencia",               // drawn on the map, above the box
+    "name": "San Andrés y Providencia",               // drawn at the bottom of the box, over the sea
     "official": "San Andrés, Providencia y Santa Catalina",
     "i18n": { "es": { "name": "…", "official": "…" } },
-    "box": { "x": 60, "y": 60, "w": 174, "h": 345 },  // km top-left + size; every hex under it is open sea
+    "box": { "x": 125, "y": 105, "w": 174, "h": 345 }, // km top-left + size; every hex under it is open sea,
+                                                       // and the box clears the 40 px top bar at the home fit
     "polygons": [[[x, y], …]],                        // island rings, world km, all inside the box
     "population": 63438,                              // DANE projections 2025, 88001 + 88564
     "gdp": 2321777244432, "gdp_year": 2024,           // DANE municipal value added,current pesos

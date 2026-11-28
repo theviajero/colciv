@@ -29,7 +29,8 @@ PRODUCES = ["insets.json"]
 ARCHIP = ["88001", "88564"]   # San Andrés, Providencia (DIVIPOLA order)
 SCALE = 3.0                   # the archipelago grown around its centroid (4× would not fit the Caribbean strip)
 PAD_KM = 22.0                 # sea margin between the islands and the box frame
-EDGE_KM = 60.0                # the box stays this far from the north edge: headroom for the title above the frame
+EDGE_KM = 105.0               # the box stays this far from the map top so it (and Providencia's label) clear the 40 px
+                              # top bar at the home fit; the title lives inside the box, not above it
 STEP_KM = 5.0                 # placement-search lattice (≤ half a hex, so no column class is skipped)
 SIMPLIFY_KM = 2.0             # ring simplification in scaled km (~½ km on the real islands)
 

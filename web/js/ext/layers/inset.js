@@ -67,7 +67,8 @@ export function createInsetLayer(app) {
         if (!m.label) continue;
         ctx.fillText(m.name, m.label.x + 0.55 * fs, m.label.y);
       }
-      // Title above the frame, shrunk to fit the box width when it would overflow (it is legible once you zoom in).
+      // Title at the bottom of the frame, over the open sea below San Andrés: drawn inside the box so the top bar can
+      // never cover it, shrunk to fit the box width when it would overflow (legible once you zoom in).
       let tf = titlePx(o.Rpx) / s;
       ctx.font = `700 ${tf.toFixed(2)}px ${FONT}`;
       const tw = ctx.measureText(it.name).width;
@@ -76,7 +77,7 @@ export function createInsetLayer(app) {
         tf = Math.max(6 / s, tf * avail / tw);
         ctx.font = `700 ${tf.toFixed(2)}px ${FONT}`;
       }
-      ctx.fillText(it.name, b.x + b.w / 2, b.y - tf * 1.6);
+      ctx.fillText(it.name, b.x + b.w / 2, b.y + b.h - tf * 2.0);
       ctx.restore();
     },
     hit(x, y) {
