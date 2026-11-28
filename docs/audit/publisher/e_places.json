@@ -1,0 +1,147 @@
+{
+  "group": "e_places",
+  "sources": {
+    "airports": {"url_status": 200, "newer_vintage": "datos.gov.co gb6w-ynu4 already holds 2026 months 1-9 (Aerocivil); ours is 2025"},
+    "ports": {"url_status": 200, "newer_vintage": "datos.gov.co 5r3g-zv5z already holds 2026 months 1-9 (Supertransporte); ours is 2025"},
+    "runap": {"url_status": 200, "newer_vintage": null},
+    "wonders": {"url_status": null, "newer_vintage": null},
+    "etopo": {"url_status": 200, "newer_vintage": null},
+    "landcover": {"url_status": 200, "newer_vintage": null},
+    "natural_earth": {"url_status": 200, "newer_vintage": null},
+    "natural_earth_roads": {"url_status": 200, "newer_vintage": null}
+  },
+  "figures": [
+    {
+      "id": "airport_pax_eldorado",
+      "ours": 19162537,
+      "publisher_value": 19162537,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/gb6w-ynu4.json?$select=origen,nombre_origen,sum(pasajeros) as p&$where=a_o='2025' AND origen='BOG'&$group=origen,nombre_origen",
+      "quote": "{\"origen\":\"BOG\",\"nombre_origen\":\"BOGOTA - EL DORADO\",\"p\":\"19162537\"}",
+      "verdict": "match",
+      "note": "Same definition: sum of pasajeros by origin BOG, 2025, all tr_fico_n_i and tipo_vuelo values. Domestic N 11,050,249 + international I 8,112,288 = 19,162,537. Boarding (origin) basis only: passengers arriving at BOG are counted at their origin airports, not here, which matches our 'Boarding' label. Aerocivil national total for 2025 (all origins): 57,591,119.",
+      "newer_vintage": "datos.gov.co gb6w-ynu4 has 2026 months 1-9"
+    },
+    {
+      "id": "airports_mapped_total",
+      "ours": 43853614,
+      "publisher_value": 57591119,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/gb6w-ynu4.json?$select=sum(pasajeros) as p&$where=a_o='2025'",
+      "quote": "[{\"total\":\"57591119\",\"n\":\"88464\"}]",
+      "verdict": "definition",
+      "note": "Ours is a subset (29 mapped airports, each at least 50,000 boarding) so the national total is the closest comparator. Subset is 76% of national, plausible. Not reconciled: the publisher data has 76 origin airports at or above 50,000 (sum 55,734,232), so our 29 are a smaller selection than the 50k rule alone implies (likely airports without a matching OurAirports entry; not verified).",
+      "newer_vintage": "datos.gov.co gb6w-ynu4 has 2026 months 1-9"
+    },
+    {
+      "id": "ports_tonnes_total",
+      "ours": 174435179,
+      "publisher_value": 174736044,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/5r3g-zv5z.json?$select=sum(exportacion),sum(importacion),sum(transbordo),sum(transito_internacional),sum(fluvial),sum(cabotaje),sum(movilizaciones_a_bordo),sum(transitoria)&$where=anno_vigencia='2025'",
+      "quote": "ex 90746843, im 47421361, tb 24125188, ti 257961, fl 2200212, cb 9981159, mab 3, tr 3317 (anno_vigencia=2025)",
+      "verdict": "definition",
+      "note": "Publisher national total, all 8 flow columns and all 12 zones = 174,736,044. Reconciles exactly: six flows (ex+im+tb+ti+fl+cb) national = 174,732,724; less San Andres zone six-flow 297,545 = 174,435,179 = ours. The 3,320 t gap to the all-column total is the transitoria and movilizaciones_a_bordo columns, which we do not count (not stated in our label or source description). San Andres zone is the exclusion our label declares.",
+      "newer_vintage": "datos.gov.co 5r3g-zv5z has 2026 months 1-9"
+    },
+    {
+      "id": "ports_cartagena_tonnes",
+      "ours": 51461521,
+      "publisher_value": 51461521,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/5r3g-zv5z.json?$select=zona_portuaria,sum(exportacion),sum(importacion),sum(transbordo),sum(transito_internacional),sum(fluvial),sum(cabotaje)&$where=anno_vigencia='2025'&$group=zona_portuaria",
+      "quote": "zona_portuaria CARTAGENA: exportacion 10892458, importacion 11819140, transbordo 22731693, transito_internacional 242077, fluvial 192, cabotaje 5775961",
+      "verdict": "match",
+      "note": "Exact match on the six flow columns. Adding the transitoria and movilizaciones_a_bordo columns (3 t each) gives 51,461,527, a 6 t difference, well inside 1%.",
+      "newer_vintage": "datos.gov.co 5r3g-zv5z has 2026 months 1-9"
+    },
+    {
+      "id": "runap_pnn_count",
+      "ours": 10,
+      "publisher_value": 61,
+      "publisher_year": 2026,
+      "url": "https://www.parquesnacionales.gov.co/wp-content/uploads/2026/06/RUNAP-2026.06.23.pdf",
+      "quote": "Sistema de Parques Nacionales - SPNN*  61 (Corte a 22 de junio de 2026); *SPNN: Area Natural Unica, Parque Nacional Natural, Reserva Natural, Santuario de Fauna, Santuario de Flora y Via Parque",
+      "verdict": "definition",
+      "note": "The publisher's SPNN count is 61 areas across six categories, not only national parks. The 2025 cut (22 Jun 2025, RUNAP-JUN-2025-VF) also shows 61. The count of Parques Nacionales Naturales alone is not in this table (not extracted). Ours is the 10 largest national parks not already on the UNESCO list, which our label states honestly.",
+      "newer_vintage": null
+    },
+    {
+      "id": "unesco_count",
+      "ours": 7,
+      "publisher_value": 8,
+      "publisher_year": null,
+      "url": "https://whc.unesco.org/en/list/1459/",
+      "quote": "Qhapaq Nan - Andean Road System (1459), States Parties: Argentina, Bolivia, Chile, Colombia, Ecuador, Peru",
+      "verdict": "mismatch",
+      "note": "Colombia has 9 World Heritage properties; Malpelo (island) is off the mainland, so 8 mainland. Ours draws 7 and wonders.json rule 'unesco' claims every mainland site is covered. Missing: Qhapaq Nan - Andean Road System (transnational, inscribed 2014; Colombian section in Narino). Drawn 7: Cartagena port and fortresses (1984), Los Katios (1994), Mompox (1995), Tierradentro (1995), San Agustin (1995), Coffee Cultural Landscape (2011), Chiribiquete (2018). Publisher page whc.unesco.org/en/statesparties/co returned 403 to us; count and quote come from search excerpts, not the live list, so publisher_year left null.",
+      "newer_vintage": null
+    },
+    {
+      "id": "highest_hex_m",
+      "ours": 4207,
+      "publisher_value": 5775,
+      "publisher_year": null,
+      "url": "https://peakbook.org/peakbook-element/7845/Pico+Crist%C3%B3bal+Col%C3%B3n.html",
+      "quote": "Pico Cristobal Colon - 5,775m",
+      "verdict": "definition",
+      "note": "Our figure is the maximum of hex-mean land elevation, not a peak height, and the label says so. Publisher comparator: Pico Cristobal Colon, commonly cited 5,775 m (1939 survey per American Alpine Club); Wikipedia mirrors 5,730 m; a 2025 arXiv measurement gives 5,712.79 m. No IGAC figure found. Gap of about 1,570 m is the hex-averaging effect at 1 arc-minute. Peak source is secondary, not the publisher.",
+      "newer_vintage": null
+    },
+    {
+      "id": "highest_sample_m",
+      "ours": 5166,
+      "publisher_value": 5775,
+      "publisher_year": null,
+      "url": "https://peakbook.org/peakbook-element/7845/Pico+Crist%C3%B3bal+Col%C3%B3n.html",
+      "quote": "Pico Cristobal Colon - 5,775m",
+      "verdict": "definition",
+      "note": "Highest single ETOPO1 land sample in any hex. Label states it. Gap to 5,775 m is about 609 m (about 11%); ETOPO1 at 1 arc-minute smooths sharp summits, so the model cannot reproduce the peak height. Same secondary source caveat as highest_hex_m.",
+      "newer_vintage": null
+    },
+    {
+      "id": "forest_share_hexes",
+      "ours": 0.6941,
+      "publisher_value": 0.518,
+      "publisher_year": 2024,
+      "url": "https://bart.ideam.gov.co/indiecosistemas/ind/bosques/hm/HM%20Proporcion%20de%20la%20superficie%20cubierta%20por%20bosque.pdf",
+      "quote": "Colombia cuenta con 51,8 % de territorio continental e insular cubierto por bosque (IDEAM, 2024 monitoring; 59,078,025 ha)",
+      "verdict": "definition",
+      "note": "Different definitions and years. IDEAM: natural forest area as share of continental and insular territory, 2024. Ours: share of land hexes whose dominant WorldCover 2021 class is tree cover, counted by hex (not area). The gap of about 18 points reflects the class definition and the dominant-class rule. Quote comes from a search excerpt; the PDF was not opened.",
+      "newer_vintage": null
+    },
+    {
+      "id": "rivers_count",
+      "ours": 34,
+      "publisher_value": null,
+      "publisher_year": null,
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson",
+      "quote": "",
+      "verdict": "not_found",
+      "note": "internal count. Natural Earth publishes no Colombian river count. Source URL returns 200.",
+      "newer_vintage": null
+    },
+    {
+      "id": "roads_segments",
+      "ours": 286,
+      "publisher_value": null,
+      "publisher_year": null,
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_roads.geojson",
+      "quote": "",
+      "verdict": "not_found",
+      "note": "internal count. Natural Earth publishes no segment count for Colombia. Source URL returns 200.",
+      "newer_vintage": null
+    },
+    {
+      "id": "rail_segments",
+      "ours": 165,
+      "publisher_value": null,
+      "publisher_year": null,
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_railroads.geojson",
+      "quote": "",
+      "verdict": "not_found",
+      "note": "internal count. Natural Earth publishes no segment count for Colombia. Source URL returns 200.",
+      "newer_vintage": null
+    }
+  ]
+}

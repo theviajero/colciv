@@ -1,0 +1,73 @@
+{
+  "group": "c_social",
+  "sources": {
+    "internet": {
+      "url_status": 200,
+      "newer_vintage": null
+    },
+    "snies": {
+      "url_status": 200,
+      "newer_vintage": "MEN/SNIES has 2022 (2,466,228 students, MEN boletin) and 2023 (2,445,029, SNIES figure cited by La FM). datos.gov.co dataset y9ga-zwzy has rows only up to a_o=2021; 2022+ not in our feed."
+    },
+    "health_regime": {
+      "url_status": 200,
+      "newer_vintage": "ADRES/MinSalud publish monthly affiliate counts after April 2022; datos.gov.co hn4i-593p stops at ano 2022, mes 4. Latest month not retrieved (MinSalud/ADRES pages not reachable)."
+    },
+    "saber11": {
+      "url_status": 200,
+      "newer_vintage": "ICFES Saber 11 2025 results exist (secondary sources cite a 2025 global average of 261; ICFES site returned 403, unverified). Our feed is 2020-2."
+    }
+  },
+  "figures": [
+    {
+      "id": "internet_national",
+      "ours": 0.2037,
+      "publisher_value": 0.2018,
+      "publisher_year": 2026,
+      "url": "https://www.mintic.gov.co/portal/715/w3-article-442272.html",
+      "quote": "Colombia registró 10,78 millones de accesos a internet fijo. ... Esto equivale a cerca de 20 accesos por cada 100 habitantes.",
+      "verdict": "match",
+      "note": "Q2 2026 (latest quarter; press note dated 23 Oct 2026). Accesses: our excl. San Andres sum 10,793,732 vs MinTIC 10.78M (0.1%); incl. San Andres 10,810,248 (0.3%). Per resident: MinTIC 10.78M / 53,412,569 (poblacion_dane 2026, sum of the same MinTIC rows excl. dept 88) = 0.2018 = 20.18 per 100. Ours 0.2037 uses DANE 2025 nation.json population (52,993,774), so the gap (0.9%) is population vintage, not accesses. MinTIC publishes only the rounded 'cerca de 20 per 100'. Verdict kept as match (within 1%); borderline. Source for accesses row set: datos.gov.co tvzi-ba2g, anno 2026 trimestre 2, 1,122 municipalities (one row lacks poblacion_dane: 27493)."
+    },
+    {
+      "id": "students_national_2021",
+      "ours": 2446759,
+      "publisher_value": 2448271,
+      "publisher_year": 2021,
+      "url": "https://www.mineducacion.gov.co/portal/salaprensa/Noticias/411246:El-Ministerio-de-Educacion-Nacional-pone-a-disposicion-la-informacion-estadistica-de-educacion-superior-a-2021.",
+      "quote": "Para 2021 la matrícula total en educación superior fue de 2.448.271 estudiantes",
+      "verdict": "definition",
+      "note": "MEN national total 2021 includes San Andres. Our label says excl. San Andres (dept 88 = 1,512 students in the same datos.gov.co 2021 dataset, y9ga-zwzy: 2,448,271 - 1,512 = 2,446,759, exact match to ours). Our figure is honest about its scope, so definition. MEN 2022 total 2,466,228 (MEN boletin, cited in search) implies no contradiction."
+    },
+    {
+      "id": "students_bogota_2021",
+      "ours": 833565,
+      "publisher_value": 833565,
+      "publisher_year": 2021,
+      "url": "https://www.datos.gov.co/d/y9ga-zwzy",
+      "quote": "{\"a_o\":\"2021\",\"c_digo_delmunicipio\":\"11001\",\"nombre_del_municipio\":\"Bogotá, D.C.\",\"tecnica_profesional\":\"29369\",\"tecnologica\":\"254058\",\"universitaria\":\"460279\",\"especializacion\":\"56147\",\"maestria\":\"31302\",\"doctorado\":\"2410\"}",
+      "verdict": "match",
+      "note": "No separate MEN Bogota total found. Sum of the six level columns for municipality 11001 in the publisher's SNIES dataset (datos.gov.co y9ga-zwzy, a_o 2021) = 833,565, exact match to ours. Figure is a sum of publisher rows, not a published total."
+    },
+    {
+      "id": "formal_work_national",
+      "ours": null,
+      "publisher_value": null,
+      "publisher_year": 2022,
+      "url": "https://www.datos.gov.co/d/hn4i-593p",
+      "quote": "{\"idregimen\":\"C\",\"n\":\"24341821\",\"y\":\"2022\",\"m\":\"4\"} / {\"idregimen\":\"S\",\"n\":\"24599910\",\"y\":\"2022\",\"m\":\"4\"}",
+      "verdict": "not_found",
+      "note": "Latest monthly MinSalud/ADRES national affiliates by regime NOT found: search gave only rules and UPC payment figures; minsalud.gov.co returned 429, ADRES BDUA tool not queryable. The datos.gov.co dataset stops at April 2022: contributory 24,341,821; subsidised 24,599,910; exceptions 2,153,767 (sum of numpersonas, all municipalities, same dataset). Recorded for reference only, not the latest month. Contributory share of the 2022 figures (C / (C+S)) = 49.7%. Ours is null, so no comparison."
+    },
+    {
+      "id": "saber11_national",
+      "ours": null,
+      "publisher_value": null,
+      "publisher_year": 2025,
+      "url": "https://www.icfes.gov.co/estadisticas-oficiales/",
+      "quote": "Doce años del examen Saber 11.º (ICFES note, Aug 2026): 2025 global average of 261, up from 250 in 2021 (figure seen only in a search snippet; PDF returned 403)",
+      "verdict": "not_found",
+      "note": "Official ICFES 2025 national global average not retrieved: icfes.gov.co returned 403 to fetch and curl. Unverified secondary figure 261 (2025, calendar not stated; 2024 = 259 per ICFES Calendario A release). Our feed is 2020-2 municipal averages. Ours is null, so no comparison. Re-check ICFES 'Resumen de resultados Saber 11 2025 Calendario A' manually."
+    }
+  ]
+}

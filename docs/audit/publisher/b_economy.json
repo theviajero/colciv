@@ -1,0 +1,69 @@
+{
+  "group": "b_economy",
+  "sources": {
+    "dane_value_added": {
+      "url_status": 200,
+      "newer_vintage": "Departmental national accounts 2025pr (anex-PIBDep-Activecono-2025pr.xlsx, Cuadro 1 row 579, Bogotá VA 2025pr = 415,675.6 bn COP, DANE, updated 3 Jul 2026). Municipal series in our file stops at 2024p; no municipal 2025 release found."
+    },
+    "dane_gdp_dept": {
+      "url_status": 200,
+      "newer_vintage": null
+    },
+    "dane_poverty": {
+      "url_status": 200,
+      "newer_vintage": "DANE Pobreza multidimensional 2025 (bol-PMultidimensional-2025.pdf, 14 Apr 2026, ECV-based, not census): national 9.9 %, Bogotá D.C. 2.2 % (Tabla 5). Departmental IPM exists for 2023-2025 (ECV, 32 depts + Bogotá), but no municipal IPM newer than Censo 2018."
+    }
+  },
+  "figures": [
+    {
+      "id": "va_national_2024",
+      "ours": 1548652222755560,
+      "publisher_value": 1548652222755560,
+      "publisher_year": 2024,
+      "url": "https://www.dane.gov.co/files/operaciones/PIB/anex-PIBDep-ValorAgreMuni-2011-2024p.xlsx",
+      "quote": "Cuadro 1, rows 12-1133 (1,123 codes), column 2024p, 'Miles de millones de pesos', 'A precios corrientes': sum excl. 88001 San Andrés and 88564 Providencia = 1,548,652.22 bn COP",
+      "verdict": "definition",
+      "note": "Our figure = sum of DANE municipal 2024p rows excluding San Andrés (88001) and Providencia (88564) x 1e9, exact to the peso. DANE's own national total incl. San Andrés is 1,550,974 bn COP (anex-PIBDep-Activecono-2025pr.xlsx Cuadro 1 row 574 'COLOMBIA' 1550973.9999999995; anex-PIBDep-ValorAgreMuni Cuadro 15 totals agree). Difference 2,321.8 bn COP = 0.15 %. Label states the scope honestly. Units: DANE publishes billions of COP; 1 bn = 1e9 COP."
+    },
+    {
+      "id": "va_bogota_2024",
+      "ours": 380198134835706,
+      "publisher_value": 380198134835706,
+      "publisher_year": 2024,
+      "url": "https://www.dane.gov.co/files/operaciones/PIB/anex-PIBDep-ValorAgreMuni-2011-2024p.xlsx",
+      "quote": "11001 | Bogotá, D.C. | 11 | Bogotá, D. C. | ... 2024p = 380198.1348357058 (Cuadro 1, 'Miles de millones de pesos', 'A precios corrientes')",
+      "verdict": "match",
+      "note": "380,198.1348357058 bn COP x 1e9 = 380198134835705.8, identical to ours within rounding. Same figure in anex-PIBDep-Activecono-2025pr.xlsx Cuadro 1 row 579 (Bogotá VA 2024p 380198.1348357058). Bogotá 2024p GDP (PIB) = 429,842.04 bn COP (row 673), so GDP minus VA = 49,644 bn COP of taxes net of subsidies."
+    },
+    {
+      "id": "ipm_bogota_2018",
+      "ours": 0.09,
+      "publisher_value": 0.09,
+      "publisher_year": 2018,
+      "url": "https://www.dane.gov.co/files/investigaciones/condiciones_vida/pobreza/2018/informacion-censal/anexo-censal-pobreza-municipal-2018.xlsx",
+      "quote": "Sheet '2_IPM Mpio y Dpt': '11001 | BOGOTÁ, D.C. | 9' (IPM Municipal, %). Sheet 4: 11001 BOGOTÁ IPM 9, cabeceras 8.9, CP y rural disperso 31.5",
+      "verdict": "match",
+      "note": "DANE municipal census IPM for Bogotá = 9.0 % (0.09). Newer ECV release: Bogotá D.C. 5.4 % in 2024 and 2.2 % in 2025 (bol-PMultidimensional-2025.pdf Tabla 5); different survey and population base, so not a like-for-like update."
+    },
+    {
+      "id": "ipm_national_2018",
+      "ours": 0.2611,
+      "publisher_value": 0.191,
+      "publisher_year": 2018,
+      "url": "https://www.dane.gov.co/files/operaciones/PM/bol-PMultidimensional-2024.pdf",
+      "quote": "Chart 'Incidencia de pobreza multidimensional', national series 2010-2024 (ECV): ... 19,1 (2018) ... 11,5 (2024); Bulletin 2019: 'reducción de 1,6 p.p. compared with 2018 (19,1%)'",
+      "verdict": "definition",
+      "note": "DANE's official national 2018 IPM is 19.1 % (ECV survey, the source DANE uses for the national IPM). The brief's 19.6 % was NOT found in any source I read. The Censo 2018 municipal bulletin (bt-censal-pobreza-municipal-2018.pdf) gives municipal values only, no national total in its text. Our 26.1 % is a population-weighted mean of census municipal IPM (approximations for 2 indicators per the bulletin), excl. San Andrés. Our label says 'national scope excl. San Andrés, Censo 2018' but does not name the weighting; it should say so. The 6.9 pp gap is method (census municipal vs ECV survey), not an error in our arithmetic, which I did not recompute."
+    },
+    {
+      "id": "dane_gdp_dept_national",
+      "ours": null,
+      "publisher_value": 1713316000000000,
+      "publisher_year": 2024,
+      "url": "https://www.dane.gov.co/files/operaciones/PIB/bol-CuentasNalANuales-2024p.pdf",
+      "quote": "Tabla 23/ 'Producto Interno Bruto ... 1.713.316 7,9' (CNA 2024 provisional, 16 Feb 2026); 'En 2024p, el PIB a precios corrientes crece 7,9%'",
+      "verdict": "not_compared",
+      "note": "Our value is null, so there is nothing to compare; publisher value recorded for gap fill. National GDP 2024p at current prices = 1,713,316 bn COP. Same figure in anex-PIBDep-Activecono-2025pr.xlsx Cuadro 1 row 668 (COLOMBIA PIB 2024p). Bogotá departmental GDP 2024p = 429,842.04 bn COP (= 429842040238187 COP), row 673 of the same file. Value added 2024p = 1,550,974 bn; GDP - VA = 162,342 bn COP, which is taxes minus subsidies on products (bulletin: +5.0 % growth). GDP = VA + taxes net of subsidies."
+    }
+  ]
+}

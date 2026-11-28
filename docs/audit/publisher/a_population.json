@@ -1,0 +1,83 @@
+{
+ "group": "a_population",
+ "sources": {
+  "dane_ages": {
+   "url_status": 200,
+   "newer_vintage": null
+  },
+  "dane_population": {
+   "url_status": 200,
+   "newer_vintage": null
+  },
+  "divipola": {
+   "url_status": 200,
+   "newer_vintage": null
+  },
+  "boundaries": {
+   "url_status": 200,
+   "newer_vintage": "DIVIPOLA (datos.gov.co, read 2026-11-28, 1122 codes) is newer than DANE MGN 2020: it lists 27493 NUEVO BELÉN DE BAJIRÁ (created 2023), which the 2020 boundaries lack. No MGN release after 2020 found."
+  }
+ },
+ "figures": [
+  {
+   "id": "pop_national_2025",
+   "ours": 53057212,
+   "publisher_value": 53057212,
+   "publisher_year": 2025,
+   "url": "https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Nacional/PPED-AreaNac-2018-2070.xlsx",
+   "quote": "sheet PobNacionalxÁrea: 'Total Nacional', 2025, 'Total', 53057212 (PPED national, 'Actualizado el 18 de Julio de 2025')",
+   "verdict": "match",
+   "note": "DANE's national projection (base CNPV 2018, post-COVID update, July 2025) publishes 53,057,212 for 2025. Equals ours incl. San Andrés. The municipal workbook (PPED-AreaMun-2018-2042_VP.xlsx, updated 30 Jul 2025) sums to the same total over 1,123 codes, including San Andrés (88001 = 57,118; 88564 = 6,320). The technical note (NotaTecnica-PPED-jul2025.pdf) says 'En 2025 ... se estima en 53 millones'."
+  },
+  {
+   "id": "pop_national_nation_json_2025",
+   "ours": 52993774,
+   "publisher_value": 52993774,
+   "publisher_year": 2025,
+   "url": "https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Municipal/PPED-AreaMun-2018-2042_VP.xlsx",
+   "quote": "Municipal 2025 'Total' rows: 53,057,212 minus 88001 (57,118) and 88564 (6,320) = 52,993,774",
+   "verdict": "definition",
+   "note": "DANE does not publish an excluding-San-Andrés national total; this is derived from the municipal file. Our label states the scope honestly (excl. code 88). The subtraction gives exactly our value."
+  },
+  {
+   "id": "pop_bogota_2025",
+   "ours": 7942867,
+   "publisher_value": 7942867,
+   "publisher_year": 2025,
+   "url": "https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Municipal/PPED-AreaMun-2018-2042_VP.xlsx",
+   "quote": "sheet PobMunicipalxÁrea: '11', 'Bogotá, D.C.', '11001', 'Bogotá, D.C.', 2025, 'Total', 7942867",
+   "verdict": "match",
+   "note": "Exact match on the municipal projection, 2025 total, both sexes and all areas."
+  },
+  {
+   "id": "municipalities_count",
+   "ours": 1120,
+   "publisher_value": 1120,
+   "publisher_year": null,
+   "url": "https://www.datos.gov.co/resource/gdxc-w37w.json?$limit=5000",
+   "quote": "DIVIPOLA (gdxc-w37w, retrieved 2026-11-28): 1122 rows = 1103 'Municipio' + 1 'Isla' (88001) + 18 'Área no municipalizada'. Excluding 88001 and 88564 gives 1120.",
+   "verdict": "mismatch",
+   "note": "The count matches (1120), but the label says '1120 DIVIPOLA codes in counties.json' and that is not true for the set. counties.json has 94663 (Mapiripana, Guainía, an ANM in MGN 2020) which DIVIPOLA no longer lists, and lacks 27493 NUEVO BELÉN DE BAJIRÁ (Municipio, Chocó) which DIVIPOLA lists. Today's DIVIPOLA: 1104 municipalities incl. San Andrés' 2 codes (1103 Municipio + Isla 88001) + 18 áreas no municipalizadas = 1122 codes; excl. San Andrés = 1120 units (1102 municipalities + 18 ANM). Note: DANE's 2025 projection file still carries 94663 with population 0 (1123 codes). 27493 creation: see the 2023 referendum (26 Nov 2023), ordinance reported as Ordenanza 180 of 27 Jun 2023 by the Registraduría FAQ (PDF blocked, 403; read via search summary). Wikipedia and Radio Nacional cite Ordenanza 162 of 2022: sources disagree. Its DANE 2025 population is 30,214, which is in our national total but not on the map."
+  },
+  {
+   "id": "departments_count",
+   "ours": 32,
+   "publisher_value": 32,
+   "publisher_year": null,
+   "url": "https://www.datos.gov.co/resource/gdxc-w37w.json?$limit=5000",
+   "quote": "DIVIPOLA cod_dpto: 33 distinct codes incl. '11' BOGOTÁ, D.C. and '88' ARCHIPIÉLAGO DE SAN ANDRÉS...; excl. '88' = 32",
+   "verdict": "definition",
+   "note": "Our label says 32 entries incl. Bogotá, excl. San Andrés, which matches DIVIPOLA's 33 codes minus code 88. Colombia has 32 departments plus Bogotá D.C. (33 entities). The map's 31 departments plus Bogotá is a scope choice, and the label states it. The 2020 boundary vintage has no effect on this count; DIVIPOLA is undated. Retrieved 2026-11-28."
+  },
+  {
+   "id": "median_age_2025",
+   "ours": 31.7,
+   "publisher_value": 31.7,
+   "publisher_year": 2025,
+   "url": "https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Municipal/PPED-AreaSexoEdadMun-2018-2042_VP.xlsx",
+   "quote": "sheet PobMunicipalxÁreaSexoEdad, AÑO 2025, ÁREA 'Total', 'TOTAL (AMBOS SEXOS)' block 'Total 0 años' .. 'Total 100 años y más' (sum = 53,057,212, all 1,123 codes incl. 88001, 88564)",
+   "verdict": "match",
+   "note": "DANE publishes single-year counts, not a median; I did not find a published median age. Applying the same grouped-age interpolation as pipeline/build/citizens.py (median_age) to DANE's counts gives 31.7175, which rounds to 31.7. Derived, not directly published."
+  }
+ ]
+}

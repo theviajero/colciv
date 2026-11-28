@@ -1,0 +1,59 @@
+{
+  "group": "d_energy",
+  "sources": {
+    "oil_fields": {
+      "url_status": 200,
+      "newer_vintage": "datos.gov.co fdvb-hsrf already holds 2026 rows (982 rows, vigencia 2026); our vintage is ANH 2025"
+    },
+    "power_plants": {
+      "url_status": 200,
+      "newer_vintage": "SIMEM dataset 0bfc9d (XM) is updated daily; latest Fecha 2026-11-28, our vintage is WRI GPPD v1.3 (2021) + UPME FNCER"
+    },
+    "mining": {
+      "url_status": 200,
+      "newer_vintage": null
+    }
+  },
+  "figures": [
+    {
+      "id": "crude_bpd_national",
+      "ours": 662012,
+      "publisher_value": 746000,
+      "publisher_year": 2025,
+      "url": "https://www.anh.gov.co/documents/34267/Informe_de_Recursos_y_Reservas_IRR_2025.pdf",
+      "quote": "ANH data put 2025 annual output at 746.000 barriles por día, a 3,4% drop from 2024 (search snippet, not a fetched page)",
+      "verdict": "definition",
+      "note": "Approximate publisher figure (ANH annual average 2025, press-reported as ~746,000 bpd; exact ANH number not located, a 2025 monthly average of 746,4xx was also cited). Our 662,012 is the sum of 63 mapped fields with 1,000+ bpd, about 88.7% of the national total; our label states the subset honestly, so plausible. Raw datos.gov.co fdvb-hsrf 2025 rows sum to 252.7 M bbl (~692k bpd /365) but November 2025 has only 106 rows, so that dataset is incomplete for Nov and understates the total. Exact ANH figure still to confirm from ANH monthly bulletins."
+    },
+    {
+      "id": "plants_mw_total",
+      "ours": 18461.1,
+      "publisher_value": 21028.56,
+      "publisher_year": 2025,
+      "url": "https://www.portafolio.co/energia/operador-del-mercado-de-energia-en-2025-entraron-75-proyectos-de-generacion-y-40-de-transmision-487600",
+      "quote": "El año pasado finalizó con una capacidad efectiva neta instalada de 21.028,56 megavatios.",
+      "verdict": "mismatch",
+      "note": "Our 18,461 MW covers only 110 mapped sites above thresholds, so the national total (XM 21,029 MW, press-cited from XM) is not comparable as a total (subset ~88%). The mismatch is on wind: our map sums 1,615.1 MW of wind (13 UPME FNCER items) but SIMEM 0bfc9d lists no Eólica plants at all in its 30-day window, and XM-cited reporting says wind has no effective capacity in the SIN yet. Those are UPME projects, not installed capacity. Solar: our 3,872 MW (76 items, UPME projects) vs SIMEM 2,885.2 MW operating (2,165 plants). SIMEM sum by TipoGeneracion from latest record per plant: Hidraulica 13,229.4 MW, Termica 6,502.6 MW, Solar 2,885.2 MW, total 22,617.2 MW (over 2,410 plants; differs from XM's 21,028.56 MW headline, so not used as the headline). XM headline figure is from press, not XM's primary release."
+    },
+    {
+      "id": "coal_mines_tonnes",
+      "ours": 54887417,
+      "publisher_value": 56254553,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/r85m-vv6c.csv?%24where=a_o_liquidado%3D%272025%27&%24limit=50000",
+      "quote": "CARBON TERMICO 48,903,811.16 t; CARBON METALURGICO 5,624,673.65 t; CARBON 1,726,068.67 t (ANM royalties 2025, unidad TONELADAS, summed)",
+      "verdict": "definition",
+      "note": "National coal from ANM royalty data (same publisher, datos.gov.co r85m-vv6c, year 2025), summing the three coal resource types. Our 54.89 M t is 97.6% of the national 56.25 M t, from 35 mapped mines; label states the subset, so definition verdict."
+    },
+    {
+      "id": "gold_mines_kg",
+      "ours": 48208,
+      "publisher_value": 51297.9,
+      "publisher_year": 2025,
+      "url": "https://www.datos.gov.co/resource/r85m-vv6c.csv?%24where=a_o_liquidado%3D%272025%27&%24limit=50000",
+      "quote": "ORO: 51,297,858.7 GRAMOS (ANM royalties 2025, summed over all municipalities)",
+      "verdict": "definition",
+      "note": "National gold from ANM royalty data converted from grams to kg (51,297,858.7 g = 51,297.9 kg). Our 48,208 kg (27 sites) is 94.0% of national; label states the subset, so definition verdict. Informal/illegal gold is not in royalty data (per the source description)."
+    }
+  ]
+}
