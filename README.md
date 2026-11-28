@@ -2,6 +2,10 @@
 
 **Live:** https://colciv.theviajero.com · *[Español más abajo](#español)*
 
+> **Based on [usaciv](https://karpathy.ai/usaciv) by [Andrej Karpathy](https://karpathy.ai)** (MIT licence), which draws
+> the United States the same way. colciv reuses his rendering engine and data contracts and replaces the data with
+> Colombian sources. All credit for the original idea and engine goes to him.
+
 A visualizer (not a game) that draws the **real** Colombia like a turn-based 4X strategy map, in **Spanish and
 English**. Hex terrain comes from elevation and land-cover data. Cities have yield banners built from DANE value added
 and higher-education enrolment. Resources are real power plants, oil fields and mines. Roads, ports, airports and
@@ -98,6 +102,10 @@ Almanac (DANE and datos.gov.co open data, ESA WorldCover CC BY 4.0, WRI GPPD CC 
 ---
 
 ## Español
+
+> **Basado en [usaciv](https://karpathy.ai/usaciv) de [Andrej Karpathy](https://karpathy.ai)** (licencia MIT), que
+> dibuja Estados Unidos de la misma forma. colciv reutiliza su motor de dibujo y sus contratos de datos y cambia los
+> datos por fuentes colombianas. El mérito de la idea y del motor original es suyo.
 
 Un visualizador (no un juego) que dibuja la Colombia **real** como un mapa de estrategia por turnos 4X, en **español e
 inglés**. El terreno hexagonal sale de datos de elevación y cobertura del suelo; las ciudades llevan estandartes con
