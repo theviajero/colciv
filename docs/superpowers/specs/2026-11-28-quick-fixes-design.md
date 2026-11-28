@@ -15,9 +15,9 @@ listed in the work log. Every number on screen must match what its publisher say
    port tonnage, airport passengers, number of municipalities, RUNAP park count). Output `docs/DATA_AUDIT.md`
    (source · figure · ours · publisher's · link · verdict). Each confirmed error is fixed in the pipeline and pinned
    by a test or a `pipeline check` rule.
-2. **Operating power plants.** Replace WRI GPPD 2021 + UPME *registered* solar/wind with XM's list of generation
-   resources in the national grid (open API, no key). XM has no coordinates: place each plant by matching its name
-   to a GPPD/UPME entry, else at its municipality seat. Total MW must match XM's published installed capacity.
+2. **Operating power plants.** Replace WRI GPPD 2021 + UPME *registered* solar/wind with XM's plant list published on SIMEM
+   (simem.co open API, no key; XM's own servapibi API times out from outside Colombia). SIMEM has no coordinates: place each plant by matching its name
+   to a GPPD/UPME entry, else at its municipality seat. Total MW must match SIMEM's national net effective capacity (22.6 GW on 2026-11-27).
 3. **Municipality search.** All 1,122 municipalities searchable (accent-insensitive), not only the 125 cities.
    Picking one selects it on the map and opens its panel.
 4. **San Andrés inset.** A small boxed inset in a Caribbean corner of the map (like AK/HI insets on US maps) showing
