@@ -347,7 +347,7 @@ export async function mount(ctx) {
     srcEl.innerHTML = sourcesHtml(data, [...srcIds, "dane_population"], [
       tr("Columns marked ≈ are population-weighted means of municipal values: a fair guide, not the area's own figure. Poverty (IPM, NBI) for cities and departments is computed the same way."),
       tr("Population is {v}; value added is DANE municipal value added, counted where the work is done.", { v: esc(data.vintage) }),
-      tr("San Andrés, Providencia y Santa Catalina are not on the hex map; they are in the department and municipality tables."),
+      tr("San Andrés, Providencia y Santa Catalina are drawn in the inset at a larger scale; the tables here cover the on-map departments and municipalities."),
       ...(st.level === "counties" && data.countiesOffMap ? [tr("{n} small municipalities are smaller than one hex: they are in the table and chart but cannot be outlined on the map.", { n: int(data.countiesOffMap) })] : []),
     ]);
   }

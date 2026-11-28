@@ -8,6 +8,7 @@
 // view in: see each layer's minRpx), trade routes off.
 import { createModel } from "./model.js";
 import { makeLayers } from "./layers.js";
+import { createInsetLayer, openInsetCard, closeInsetCard, isInsetCardOpen } from "./inset.js";
 import { tips } from "./tips.js";
 import { t as tr } from "../../i18n.js";
 
@@ -43,6 +44,16 @@ export function install(app) {
     if (app.data[name] !== undefined) apply(name, app.data[name]);
     else app.loadData(name).then((d) => apply(name, d), (err) => console.warn(`map layers: ${name} failed to load`, err));
   }
+
+  // The San Andrés inset: a layer without a switch (it sits on open sea) whose click opens the inset card.
+  const insetLayer = createInsetLayer(app);
+  app.registerStaticLayer(insetLayer);
+  if (app.data.insets !== undefined) { insetLayer.setData(app.data.insets); app.invalidate(); }
+  else app.loadData("insets").then((d) => { insetLayer.setData(d); app.invalidate(); }, (err) => console.warn("map layers: insets failed to load", err));
+  app.on("inset:open", (id) => openInsetCard(app, id));
+  // A tap anywhere else closes the card; Esc closes it too (consumed only while it is open).
+  app.on("mapclick", (ev) => { if (ev.layer !== "inset") closeInsetCard(); });
+  app.on("escape", () => (isInsetCardOpen() ? (closeInsetCard(), true) : undefined));
 
   // For debugging and the gallery: the model and switches.
   app.mapArt = { model, on, layers };

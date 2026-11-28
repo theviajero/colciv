@@ -85,7 +85,8 @@ All public, no API keys. The Almanac lists the exact files, URLs, checksums and 
   population-weighted average of municipalities, which differs from DANE's headline national rate.
 - **Missing data stays missing** (null, never 0). Mining figures cover royalty-paying production only; informal gold
   mining is not in them. WorldCover counts pasture as grassland and misses many tree crops (coffee, oil palm).
-- **San Andrés, Providencia y Santa Catalina** are in every national total but not on the hex map (700 km offshore).
+- **San Andrés, Providencia y Santa Catalina** (700 km offshore) are in every national total; the map draws them in the
+  **inset** at the top-left, at a larger scale — click it for its data.
 
 ## How it works
 
@@ -123,4 +124,5 @@ abre http://127.0.0.1:8791 (`?lang=es` o `?lang=en`). **Reconstruir los datos:**
 
 **Cómo leer el mapa:** los rendimientos son nombres de juego para cifras reales (valor agregado en pesos corrientes,
 contado donde se produce); la pobreza (IPM, NBI) es del Censo 2018; los datos que faltan se quedan vacíos, nunca en 0;
-San Andrés cuenta en los totales pero no se dibuja.
+San Andrés (a 700 km de la costa) cuenta en los totales y se dibuja en el **recuadro** superior de la izquierda, a
+mayor escala — haz clic para ver sus datos.

@@ -71,6 +71,52 @@ YIELDS = [
 GROUP_OF = {"food": "primary", "production": "secondary", "gold": "total", "culture": "tertiary"}
 
 
+def econ_profile(codes: list[str], *, pops: dict, y0: int, y1: int, year: int, va: dict, va_year: int,
+                 pov: dict, students: dict | None = None, internet: dict | None = None) -> dict:
+    """Sum the municipal figures of `codes` into an economic profile: the same one a city, a department, the nation
+    or an inset (San Andrés) gets. All figures come from the interim data: pops = dane_population "municipios",
+    va = dane_value_added (with "groups" and "year"), pov = dane_poverty ("ipm"/"nbi" per geoid), students = snies
+    "municipios" or None, internet = the internet interim or None. Money is current Colombian pesos; IPM/NBI are
+    2018 figures weighted by 2018 population.
+    """
+    def pop(code, y=year, part="total"):
+        return (pops.get(code, {}).get(part) or {}).get(str(y))
+
+    P = sum(pop(c) or 0 for c in codes) or None
+    P0 = sum(pop(c, y0) or 0 for c in codes) or None
+    urban = sum(pop(c, year, "urban") or 0 for c in codes)
+    g = {k: 0 for k in ("primary", "secondary", "tertiary", "total")}
+    has_va = False
+    for c in codes:
+        rec = va["groups"].get(c)
+        if rec:
+            has_va = True
+            for k in g:
+                g[k] += rec.get(k) or 0
+    yields = {}
+    for y in YIELDS:
+        if y["key"] == "science":
+            yields["science"] = sum(students.get(c, 0) for c in codes) if students else None
+        else:
+            yields[y["key"]] = g[GROUP_OF[y["key"]]] if has_va else None
+    wsum = lambda d: (sum((d.get(c) or 0) * (pop(c, 2018) or 0) for c in codes if d.get(c) is not None)  # noqa: E731
+                      / max(1, sum(pop(c, 2018) or 0 for c in codes if d.get(c) is not None))) if any(d.get(c) is not None for c in codes) else None
+    out = {
+        "population": P, "urban_share": round(urban / P, 4) if P else None,
+        "yields": yields, "gdp": g["total"] if has_va else None, "gdp_year": va_year,
+        "gdp_by_sector": {k: g[k] for k in ("primary", "secondary", "tertiary")} if has_va else None,
+        "gdp_per_capita": round(g["total"] / P) if has_va and P else None,
+        "growth": round(P / P0 - 1, 4) if P and P0 else None, "growth_years": [y0, year],
+        "ipm": round(wsum(pov["ipm"]), 4) if wsum(pov["ipm"]) is not None else None,
+        "nbi": round(wsum(pov["nbi"]), 4) if wsum(pov["nbi"]) is not None else None,
+        "pop_series": {str(y): sum(pop(c, y) or 0 for c in codes) for y in range(y0, y1 + 1)},
+    }
+    if internet:
+        acc = sum((internet["municipios"].get(c) or {}).get("accesses") or 0 for c in codes)
+        out["internet"] = round(acc / P, 4) if P and acc else None
+    return out
+
+
 def _opt(name):
     try:
         return load_interim(name)
@@ -119,40 +165,8 @@ def build() -> None:
     students = (snies or {}).get("municipios", {})
 
     def econ(codes: list[str]) -> dict:
-        """Sum the municipal figures of `codes` into the economic profile of a city / department / the nation."""
-        P = sum(pop(c) or 0 for c in codes) or None
-        P0 = sum(pop(c, y0) or 0 for c in codes) or None
-        urban = sum(pop(c, year, "urban") or 0 for c in codes)
-        g = {k: 0 for k in ("primary", "secondary", "tertiary", "total")}
-        has_va = False
-        for c in codes:
-            rec = va["groups"].get(c)
-            if rec:
-                has_va = True
-                for k in g:
-                    g[k] += rec.get(k) or 0
-        yields = {}
-        for y in YIELDS:
-            if y["key"] == "science":
-                yields["science"] = sum(students.get(c, 0) for c in codes) if students else None
-            else:
-                yields[y["key"]] = g[GROUP_OF[y["key"]]] if has_va else None
-        wsum = lambda d: (sum((d.get(c) or 0) * (pop(c, 2018) or 0) for c in codes if d.get(c) is not None)  # noqa: E731
-                          / max(1, sum(pop(c, 2018) or 0 for c in codes if d.get(c) is not None))) if any(d.get(c) is not None for c in codes) else None
-        out = {
-            "population": P, "urban_share": round(urban / P, 4) if P else None,
-            "yields": yields, "gdp": g["total"] if has_va else None, "gdp_year": va_year,
-            "gdp_by_sector": {k: g[k] for k in ("primary", "secondary", "tertiary")} if has_va else None,
-            "gdp_per_capita": round(g["total"] / P) if has_va and P else None,
-            "growth": round(P / P0 - 1, 4) if P and P0 else None, "growth_years": [y0, year],
-            "ipm": round(wsum(pov["ipm"]), 4) if wsum(pov["ipm"]) is not None else None,
-            "nbi": round(wsum(pov["nbi"]), 4) if wsum(pov["nbi"]) is not None else None,
-            "pop_series": {str(y): sum(pop(c, y) or 0 for c in codes) for y in range(y0, y1 + 1)},
-        }
-        if internet:
-            acc = sum((internet["municipios"].get(c) or {}).get("accesses") or 0 for c in codes)
-            out["internet"] = round(acc / P, 4) if P and acc else None
-        return out
+        return econ_profile(codes, pops=pops, y0=y0, y1=y1, year=year, va=va, va_year=va_year, pov=pov,
+                            students=students or None, internet=internet)
 
     # --- cities -------------------------------------------------------------------------------------------------
     in_metro = {m for _, (_, ms) in METRO_AREAS.items() for m in ms}
@@ -259,9 +273,9 @@ def build() -> None:
     write_web("nation.json", {
         "vintage": f"DANE {year}", "year": year, "gdp_vintage": f"DANE municipal value added, {va_year}p",
         "currency": "COP", "nation": nation, "yields": YIELDS,
-        "note": "San Andrés, Providencia y Santa Catalina are in every total but not on the hex map.",
+        "note": "San Andrés, Providencia y Santa Catalina are in every total; they are drawn in an inset, not at scale.",
         "i18n": {"es": {"vintage": f"DANE {year}", "gdp_vintage": f"Valor agregado municipal DANE, {va_year}p",
-                        "note": "San Andrés, Providencia y Santa Catalina cuentan en los totales pero no aparecen en el mapa."}},
+                        "note": "San Andrés, Providencia y Santa Catalina cuentan en los totales; se dibujan en un recuadro, no a escala."}},
         "industries": {"primary": "Primary activities", "secondary": "Secondary activities", "tertiary": "Tertiary activities"},
     })
     write_web_noop = None  # noqa: F841

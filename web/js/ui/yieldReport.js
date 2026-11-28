@@ -97,7 +97,7 @@ function rank(list, valueOf, { asc = false, min = 0, fmt = count3, exact = int, 
 }
 
 function stateScope() {
-  return { label: t("Departments"), inMap: t("Departments"), note: t("San Andrés is in the national total but not on the map.") };
+  return { label: t("Departments"), inMap: t("Departments"), note: t("San Andrés is in every national total; it is drawn in an inset, not at scale.") };
 }
 
 function sorted(list, valueOf, min = 0) {
