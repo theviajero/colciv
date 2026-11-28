@@ -1,5 +1,14 @@
 # Data contracts (v2)
 
+> **colciv (Colombia) differences.** These contracts come from usaciv and still describe the file shapes. In this build:
+> "state" = department (`fips` = 2-digit DIVIPOLA code, `abbr` = ISO 3166-2:CO code), "county" = municipality
+> (`geoid` = 5-digit DIVIPOLA), "metro/CBSA" = city (`id` = the core municipality's code). The economic shape of a
+> city / department / nation is `population, urban_share, yields, gdp (value added, COP), gdp_year, gdp_by_sector
+> {primary, secondary, tertiary}, gdp_per_capita, growth, growth_years, ipm, nbi, internet?, pop_series` (no ACS
+> employment, income, rent or jobs). Money is current Colombian pesos (the unit key stays `usd`). The Science yield's
+> unit is `students`. Any object may carry `i18n: {es: {...}}` overrides that the browser merges for Spanish
+> (`web/js/i18n.js` `localize`). Not built: military.json, trade.json, districts.json, disasters.json.
+
 The pipeline (Python) and the browser (web/js) agree on these files in `web/data/`. Change a contract here first, then on
 both sides. All coordinates are **map km**: Albers equal-area, origin top-left, y **down** (see `pipeline/core/geo.py`).
 Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + col` (pointy-top, odd-r layout, see

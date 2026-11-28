@@ -247,8 +247,10 @@ def build() -> None:
                        "label": {"x": round(lx, 1), "y": round(ly, 1), "angle": 0,
                                  "size": max(10, min(60, math.sqrt(len(cells)) * 4))} if cells else None})
     ranks(states)
+    yk = {y["key"] for y in YIELDS}
     for st in states:
-        st["ranks"] = {k: v for k, v in st["ranks"].items()}
+        st["ranks"] = {k: v for k, v in st["ranks"].items() if k in yk}  # the panel ranks the yields only
+        st["energy"] = None  # mapped power sites per department live in resources.json summary.states
 
     all_codes = [c for c in pops if c[:2] != "88"]
     nation = econ(all_codes)

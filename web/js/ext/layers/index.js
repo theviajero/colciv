@@ -9,14 +9,13 @@
 import { createModel } from "./model.js";
 import { makeLayers } from "./layers.js";
 import { tips } from "./tips.js";
+import { t as tr } from "../../i18n.js";
 
 const TOGGLES = [
-  { id: "roads", label: "Roads", icon: "t-road", def: true, title: "Interstates and major highways (Natural Earth, as map art)", layers: ["roads"] },
-  { id: "rail", label: "Railroads", icon: "t-rail", def: true, title: "Main and secondary rail lines (Natural Earth, as map art)", layers: ["rail"] },
-  { id: "hubs", label: "Ports & airports", icon: "d-harbor", def: true, title: "USACE principal ports by tonnage, FAA primary and cargo airports", layers: ["hubs"] },
-  { id: "military", label: "Military", icon: "m-army", def: true, title: "DoD installations as forts, the largest ranges as restricted ground", layers: ["forts", "restricted", "plates"] },
-  { id: "wonders", label: "Wonders", icon: "w-landmark", def: true, title: "Most-visited parks, top research universities and curated landmarks", layers: ["wonders", "protected", "plates"] },
-  { id: "trade", label: "Trade routes", icon: "t-trade", def: false, title: "The 40 largest freight flows between states (FAF5 estimates)", layers: ["trade"] },
+  { id: "roads", label: "Roads", icon: "t-road", def: true, title: "Trunk and secondary roads (Natural Earth, as map art)", layers: ["roads"] },
+  { id: "rail", label: "Railways", icon: "t-rail", def: true, title: "Railway lines (Natural Earth, as map art)", layers: ["rail"] },
+  { id: "hubs", label: "Ports & airports", icon: "d-harbor", def: true, title: "Port zones by tonnage (Supertransporte) and airports by passengers (Aerocivil)", layers: ["hubs"] },
+  { id: "wonders", label: "Wonders", icon: "w-landmark", def: true, title: "UNESCO World Heritage sites, the largest national parks and curated landmarks", layers: ["wonders", "protected", "plates"] },
 ];
 
 export function install(app) {
@@ -27,7 +26,7 @@ export function install(app) {
 
   for (const t of TOGGLES) {
     app.ui.addMapToggle({
-      id: t.id, label: t.label, icon: t.icon, title: t.title, default: t.def,
+      id: t.id, label: tr(t.label), icon: t.icon, title: tr(t.title), default: t.def,
       get: () => on[t.id],
       set: (v) => {
         on[t.id] = !!v;

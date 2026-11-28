@@ -70,7 +70,7 @@ RELIEF_TABLE = [
     {"id": MOUNTAINS, "name": "Mountains", "rule": f"Elevation standard deviation ≥ {MOUNTAIN_STD_M} m.",
      "i18n": {"es": {"name": "Montañas", "rule": f"Desviación estándar de la elevación ≥ {MOUNTAIN_STD_M} m."}}},
     {"id": PEAKS, "name": "Peaks", "rule": f"Mean elevation ≥ {PEAK_MEAN_M:,} m (páramo and above), or a summit sample ≥ {PEAK_MAX_M:,} m in mountainous ground.",
-     "i18n": {"es": {"name": "Cumbres", "rule": f"Elevación media ≥ {PEAK_MEAN_M:,} m (páramo y más arriba), o una muestra de cumbre ≥ {PEAK_MAX_M:,} m en terreno montañoso.".replace(",", ".")}}},
+     "i18n": {"es": {"name": "Cumbres", "rule": f"Elevación media ≥ {PEAK_MEAN_M:,} m (páramo y más arriba), o una muestra de cumbre ≥ {PEAK_MAX_M:,} m en terreno montañoso.".replace(f"{PEAK_MEAN_M:,}", f"{PEAK_MEAN_M:,}".replace(",", ".")).replace(f"{PEAK_MAX_M:,}", f"{PEAK_MAX_M:,}".replace(",", "."))}}},
 ]
 RELIEF_NOTE = (
     "From ETOPO1 samples (~3.7 km apart, about 20 per hex) with altitude ≥ -100 m, so bays and sea floor don't "
@@ -92,12 +92,12 @@ PARAMO_M = 3000  # grassland, shrubland and moss above this are páramo
 # art draws id 2 as tropical trees and palms, id 1 as round broadleaf crowns).
 COVER = [
     (1, "forest_deciduous", "Andean & cloud forest", "#4a7a3a", [10], f"Tree cover (10) is the largest group and the hex's mean elevation is ≥ {ANDEAN_FOREST_M:,} m.",
-     "Bosque andino y de niebla", f"La cobertura arbórea (10) es el grupo mayor y la elevación media del hexágono es ≥ {ANDEAN_FOREST_M:,} m.".replace(",", ".")),
+     "Bosque andino y de niebla", f"La cobertura arbórea (10) es el grupo mayor y la elevación media del hexágono es ≥ {ANDEAN_FOREST_M:,} m.".replace("1,000", "1.000")),
     (2, "forest_evergreen", "Rainforest", "#1f5a2c", [10], f"Tree cover (10) is the largest group, below {ANDEAN_FOREST_M:,} m: the Amazon, the Pacific (Chocó) and the lowland forests.",
-     "Selva húmeda", f"La cobertura arbórea (10) es el grupo mayor, bajo {ANDEAN_FOREST_M:,} m: la Amazonia, el Pacífico (Chocó) y los bosques de tierras bajas.".replace(",", ".")),
+     "Selva húmeda", f"La cobertura arbórea (10) es el grupo mayor, bajo {ANDEAN_FOREST_M:,} m: la Amazonia, el Pacífico (Chocó) y los bosques de tierras bajas.".replace("1,000", "1.000")),
     (3, "forest_mixed", "Mixed forest", "#43703f", [], "Not used in Colombia.", "Bosque mixto", "No se usa en Colombia."),
     (4, "scrub", "Scrub & páramo", "#b9a76a", [20, 100], f"Shrubland (20) is the largest group (the Guajira and other dry scrub), or grassland, shrub or moss above {PARAMO_M:,} m (páramo).",
-     "Matorral y páramo", f"El matorral (20) es el grupo mayor (La Guajira y otros matorrales secos), o pastizal, matorral o musgo sobre {PARAMO_M:,} m (páramo).".replace(",", ".")),
+     "Matorral y páramo", f"El matorral (20) es el grupo mayor (La Guajira y otros matorrales secos), o pastizal, matorral o musgo sobre {PARAMO_M:,} m (páramo).".replace("3,000", "3.000")),
     (5, "grassland", "Savanna & pasture", "#a9b35a", [30], "Grassland (30) is the largest group: the Llanos savannas and the cattle pastures (WorldCover does not tell them apart).",
      "Sabana y potrero", "El pastizal (30) es el grupo mayor: las sabanas de los Llanos y los potreros ganaderos (WorldCover no los distingue)."),
     (6, "pasture", "Pasture", "#8fb04e", [], "Not used: WorldCover counts pasture as grassland.", "Potrero", "No se usa: WorldCover cuenta los potreros como pastizal."),
@@ -523,7 +523,7 @@ def build() -> None:
                 continue  # a corner clipped down to nothing
             pts = simplify(piece, 4.0)
             if len(pts) >= 2:
-                rivers.append({"name": name, "rank": rank, "pts": [round(v, 1) for p in pts for v in p]})
+                rivers.append({"name": name or "", "rank": int(rank), "pts": [round(v, 1) for p in pts for v in p]})
 
     cover_table = [{"id": 0, "key": "none", "name": "None", "rule": "Water, foreign land, or no WorldCover land pixels.",
                     "i18n": {"es": {"name": "Ninguna", "rule": "Agua, tierra extranjera o sin píxeles de tierra de WorldCover."}}}] + [

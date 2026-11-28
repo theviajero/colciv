@@ -33,7 +33,7 @@ from .core.paths import INTERIM, WEB_DATA
 # Density lens total vs ACS county total. Tight because lenses.py uses the same
 # land-share formula, so this mainly catches dropped or double-counted people.
 CONSERVATION_TOLERANCE = 0.005
-LENS_NULL_WARN = 0.05  # share of US cells with a null lens value
+LENS_NULL_WARN = 0.06  # Saber 11: municipalities without a school sitting the exam (~5% of hexes) are null  # share of US cells with a null lens value
 CONUS_EXCLUDE = {"02", "15", "60", "66", "69", "72", "78"}  # AK, HI, territories
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
@@ -52,16 +52,16 @@ LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri"}
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
-ECON_NUMBERS = ["population", "employed", "median_income", "median_rent", "home_value", "unemployment", "rent_burden", "gdp"]
-# The economic shape shared by a city, a state and nation.json "nation" (gdp_by_industry is optional).
-ECON_KEYS = ["population", "employed", "yields", "jobs", "median_income", "median_rent", "home_value",
-             "unemployment", "rent_burden", "gdp", "gdp_year", "growth", "growth_years"]
-GROWTH_MAX = 0.25  # the pipeline nulls |growth| above this (see pipeline/build/growth.py)
+ECON_NUMBERS = ["population", "gdp", "gdp_per_capita", "ipm", "nbi", "urban_share"]
+# The economic shape shared by a city, a department and nation.json "nation" (Colombian build: DANE figures).
+ECON_KEYS = ["population", "urban_share", "yields", "gdp", "gdp_year", "gdp_by_sector", "gdp_per_capita", "growth",
+             "growth_years", "ipm", "nbi", "pop_series"]
+GROWTH_MAX = 0.6  # sanity cap: Bogotá's suburbs (Cajicá, Mosquera) and border towns grew ~40% 2018–2025 (migration)
 CITY_RANK_BASE = ["population", "gdp", "gdp_per_capita", "growth"]
 PEERS = 5
 COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical county columns are "text"
 COUNTY_TEXT = ["geoid", "name", "state", "cbsa"]
-NOT_ADDITIVE = {"oil", "gas"}  # resource types whose item values are play areas (summary value is null)
+NOT_ADDITIVE: set[str] = set()  # Colombia: every resource value (MW, barrels/day, tonnes) is additive
 
 
 # ---------------------------------------------------------------- reporting
@@ -249,8 +249,9 @@ def _check_econ(r: Report, what: str, obj: dict, yield_keys) -> None:
     y = obj.get("yields")
     if not isinstance(y, dict) or set(y) != set(yield_keys) or not all(v is None or is_num(v) for v in y.values()):
         r.fail(f"{what}: yields must have exactly {list(yield_keys)} with number|null values, got {y!r}"[:240])
-    if not isinstance(obj.get("jobs"), dict) or not all(v is None or is_num(v) for v in obj["jobs"].values()):
-        r.fail(f"{what}: jobs must be {{industry: number|null}}")
+    sec = obj.get("gdp_by_sector")
+    if sec is not None and (not isinstance(sec, dict) or not all(v is None or is_num(v) for v in sec.values())):
+        r.fail(f"{what}: gdp_by_sector must be {{sector: number|null}}")
     for k in ("unemployment", "rent_burden"):
         v = obj.get(k)
         if is_num(v) and not 0 <= v <= 1:
@@ -469,8 +470,8 @@ def check_nation(r: Report, nat) -> list[str]:
                          ["key", "icon", "emoji", "label", "color", "unit", "description"]):
             continue
         keys.append(y["key"])
-        if y["unit"] not in ("workers", "usd") or not COLOR.match(str(y["color"])):
-            r.fail(f"nation.json yield {y['key']}: unit must be workers|usd and color #hex")
+        if y["unit"] not in ("workers", "usd", "students") or not COLOR.match(str(y["color"])):
+            r.fail(f"nation.json yield {y['key']}: unit must be workers|usd|students and color #hex")
     if not isinstance(nat["industries"], dict) or not all(isinstance(v, str) for v in nat["industries"].values()):
         r.fail("nation.json: industries must be {key: label}")
     if need_keys(r, "nation.json nation", nat["nation"], ECON_KEYS):
@@ -525,7 +526,9 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
             off = [i for i, v in enumerate(vals) if v is not None and ctx["owner"][i] < 0]
             if off:
                 r.fail(f"{what}: {len(off)} values on non-US cells (must be null)")
-        if lens["format"] == "pct" and any(is_num(v) and not -1e-9 <= v <= 1 + 1e-9 for v in vals):
+        signed = isinstance(lens.get("domain"), list) and lens["domain"] and is_num(lens["domain"][0]) and lens["domain"][0] < 0
+        lo = -1 if signed else 0  # diverging lenses (growth) hold signed fractions
+        if lens["format"] == "pct" and any(is_num(v) and not lo - 1e-9 <= v <= 1 + 1e-9 for v in vals):
             r.fail(f"{what}: format pct but some values are outside 0..1 (pct lenses are fractions)")
         if lens["format"] == "category":
             n = len(lens["categories"]) if isinstance(lens.get("categories"), list) else 0
@@ -668,7 +671,7 @@ def check_counties(r: Report, doc, ctx: dict | None, city_ids: set | None) -> No
             if fmt[k] == "text":
                 if not isinstance(v, str):
                     errs[f"{k} not text"] += 1
-            elif not is_num(v) or (fmt[k] == "pct" and not 0 <= v <= 1) or (k in ("population", "land_km2", "density") and v < 0):
+            elif not is_num(v) or (fmt[k] == "pct" and not (-1 if k == "growth" else 0) <= v <= 1) or (k in ("population", "land_km2", "density") and v < 0):
                 errs[f"{k} out of range"] += 1
         if not (isinstance(rec["geoid"], str) and re.fullmatch(r"\d{5}", rec["geoid"])):
             errs["geoid not 5 digits"] += 1
@@ -780,7 +783,9 @@ def quality_null_yields(r: Report, name: str, rows: list, published: dict | None
     if confirmed:
         r.note(f"{name} yields of 0 published as 0 by the ACS (small samples): {dict(confirmed)}")
     if zeros:
-        r.warn(f"{name} yields exactly 0 (a stand-in for unknown?): {dict(zeros)}")
+        zeros.pop("science", None)  # Science = SNIES students: 0 is real where no programme is taught
+        if zeros:
+            r.warn(f"{name} yields exactly 0 (a stand-in for unknown?): {dict(zeros)}")
 
 
 def published_city_yields(acs1: dict | None) -> dict:

@@ -7,6 +7,7 @@ or every manifest entry if it did not say.
 from ..core.fetch import read_manifest
 from ..core.store import load_interim_payload, write_web
 from ..sources import SOURCES
+from ..sources._es import ES
 
 REQUIRES: list[str] = []
 PRODUCES = ["sources.json"]
@@ -31,5 +32,10 @@ def build() -> None:
             for m in [manifest[name]]
         ]
         vintage = payload.get("vintage")
-        out.append({**s.info.to_dict(), "vintage": vintage, "files": files})
+        rec = {**s.info.to_dict(), "vintage": vintage, "files": files}
+        if s.id in ES:
+            rec["i18n"] = {"es": ES[s.id]}
+        else:
+            print(f"    ! {s.id}: no Spanish description in sources/_es.py")
+        out.append(rec)
     write_web("sources.json", out)

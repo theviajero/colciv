@@ -142,6 +142,7 @@
 .cv-ctable { font-size: 12px; }
 .cv-cr { display: grid; grid-template-columns: 1fr 52px 48px 56px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed rgba(201,164,92,.14); font-variant-numeric: tabular-nums; }
 .cv-cr > span:not(:first-child) { text-align: right; }
+.cv-mtable .cv-cr { grid-template-columns: 1fr 56px 38px 52px 50px; } /* municipalities: name, people, IPM, internet, Saber 11 */
 .cv-cr-h { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); border-bottom: 1px solid rgba(201,164,92,.3); }
 .cv-cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-cn small { color: var(--ink-dim); }
@@ -340,7 +341,7 @@
 .cv-cmp-r em { font-style: normal; font-variant-numeric: tabular-nums; }
 .cv-cmp-r small { font-size: 10px; color: var(--ink-dim); }
 .cv-cmp-r .cv-bar { height: 4px; }
-.cv-cmp-h { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); border-bottom: 1px solid rgba(201,164,92,.3); }
+.cv-cmp-h { font-size: 9.5px; letter-spacing: .04em; overflow-wrap: anywhere; hyphens: auto; text-transform: uppercase; color: var(--ink-dim); border-bottom: 1px solid rgba(201,164,92,.3); }
 .cv-cmp-r.me { background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 22%, transparent), rgba(201,164,92,.06)); border-radius: 4px; border-bottom-color: transparent; }
 .cv-cmp-n { font: 13px var(--serif); color: var(--gold-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 button.cv-cmp-n { padding: 0; background: none; border: none; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(201,164,92,.4); text-underline-offset: 3px; }

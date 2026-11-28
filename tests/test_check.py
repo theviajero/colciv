@@ -10,9 +10,9 @@ from pathlib import Path
 from pipeline import check
 
 YIELDS = {"food": 10, "production": 20, "gold": 3.5e9, "science": 5, "culture": None}
-ECON = {"population": 1000, "employed": 500, "yields": YIELDS, "jobs": {"agriculture": 10, "mining": None},
-        "median_income": 60000, "median_rent": 1200, "home_value": 300000, "unemployment": 0.05, "rent_burden": 0.3,
-        "gdp": 3.5e9, "gdp_year": 2024, "growth": 0.031, "growth_years": [2021, 2025]}
+ECON = {"population": 1000, "urban_share": 0.8, "yields": YIELDS, "gdp": 3.5e9, "gdp_year": 2024,
+        "gdp_by_sector": {"primary": 0.5e9, "secondary": 1e9, "tertiary": 2e9}, "gdp_per_capita": 3.5e6,
+        "growth": 0.031, "growth_years": [2021, 2025], "ipm": 0.2, "nbi": 0.1, "pop_series": {"2021": 970, "2025": 1000}}
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0**2
 
 
@@ -123,16 +123,15 @@ class CheckTest(unittest.TestCase):
         self.assertIn("resources.json", notes)
         self.assertIn("counties.json", notes)
 
-    def test_oil_summary_value_is_null(self):
+    def test_oil_summary_value_is_additive(self):
+        # Colombia: oil items are barrels/day per field, so the summary sums them like any other type.
         web, interim = dataset()
         res = web["resources.json"]
-        res["types"].append({**res["types"][0], "id": "oil", "unit": "km² play area"})
+        res["types"].append({**res["types"][0], "id": "oil", "unit": "barrels / day"})
         res["items"].append({**res["items"][0], "type": "oil", "value": 5000})
-        res["summary"]["national"]["oil"] = {"count": 1, "value": None, "unit": "km² play area"}
-        res["summary"]["states"]["AL"]["oil"] = {"count": 1, "value": None, "unit": "km² play area"}
+        res["summary"]["national"]["oil"] = {"count": 1, "value": 5000, "unit": "barrels / day"}
+        res["summary"]["states"]["AL"]["oil"] = {"count": 1, "value": 5000, "unit": "barrels / day"}
         self.assertFalse(self.run_check(web, interim).failed)
-        res["summary"]["national"]["oil"]["value"] = 5000
-        self.assertTrue(self.run_check(web, interim).failed)
 
     def test_missing_required_fails(self):
         web, interim = dataset()
@@ -162,13 +161,13 @@ class CheckTest(unittest.TestCase):
             "rank too big": lambda w: w["states.json"][0]["ranks"].__setitem__("food", 9),
             "string population": lambda w: w["nation.json"]["nation"].__setitem__("population", "1000"),
             "water above sea level": lambda w: w["world.json"]["elev"].__setitem__(2, 500),
-            "state missing econ fields": lambda w: [w["states.json"][0].pop(k) for k in ("gdp", "median_income", "unemployment")],
+            "state missing econ fields": lambda w: [w["states.json"][0].pop(k) for k in ("gdp", "ipm", "urban_share")],
             "ranks missing yield keys": lambda w: w["states.json"][0].__setitem__("ranks", {"food": 1}),
             "ranks not a permutation": lambda w: w["states.json"][1]["ranks"].__setitem__("food", 1),
             "ranks against yield order": lambda w: (w["states.json"][0]["ranks"].__setitem__("gold", 2),
                                                    w["states.json"][1]["ranks"].__setitem__("gold", 1)),
             "rank on null yield": lambda w: w["states.json"][0]["ranks"].__setitem__("culture", 1),
-            "nation missing econ fields": lambda w: [w["nation.json"]["nation"].pop(k) for k in ("population", "gdp", "median_income")],
+            "nation missing econ fields": lambda w: [w["nation.json"]["nation"].pop(k) for k in ("population", "gdp", "ipm")],
             "pct lens as percent": lambda w: w["lenses.json"]["lenses"].append(
                 {**w["lenses.json"]["lenses"][0], "id": "share", "format": "pct", "scale": "linear",
                  "values": [50.0, 20.0, None, 10.0, 5.0, None]}),
@@ -177,7 +176,7 @@ class CheckTest(unittest.TestCase):
             "capital not a bool": lambda w: w["cities.json"][1].__setitem__("capital", 0),
             "river rank not int": lambda w: w["world.json"]["rivers"][0].__setitem__("rank", "x"),
             "pct on non-US cell": lambda w: w["world.json"]["pct"]["forest"].__setitem__(5, 30),
-            "growth over 25%": lambda w: w["cities.json"][0].__setitem__("growth", 0.4),
+            "growth over the 60% sanity cap": lambda w: w["cities.json"][0].__setitem__("growth", 0.9),
             "growth as percent": lambda w: w["states.json"][0].__setitem__("growth", 3.1),
             "growth_years reversed": lambda w: w["cities.json"][0].__setitem__("growth_years", [2025, 2021]),
             "growth without years": lambda w: w["nation.json"]["nation"].__setitem__("growth_years", None),
@@ -230,14 +229,6 @@ class CheckTest(unittest.TestCase):
             mutate(web)
             with self.subTest(label):
                 self.assertTrue(self.run_check(web, interim).failed, label)
-
-    def test_published_zero_is_a_note(self):
-        web, interim = dataset()
-        web["cities.json"][0]["yields"] = {**YIELDS, "food": 0}
-        interim["acs_1yr"] = {"data": {"cbsa": {"10000": {"C24030_004": 0.0, "C24030_031": 0.0}}}}
-        rep = self.run_check(web, interim)
-        self.assertEqual(self.levels(rep, "WARN"), [])
-        self.assertTrue(any("published as 0" in m for m in self.levels(rep, "NOTE")))
 
     def test_null_growth_is_fine(self):
         web, interim = dataset()

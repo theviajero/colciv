@@ -17,8 +17,10 @@ export function compact(n) {
 
 // Money is Colombian pesos (COP, current prices) everywhere in this app; "usd" in the data contracts is the
 // historical unit key for "money" and is kept so the shared code paths stay the same.
-export const money = (n) => (n == null ? "–" : "$" + compact(n));
-export const dollars = (n) => (n == null ? "–" : "$" + Math.round(n).toLocaleString(locale));
+// Spanish readers know "$" as the peso; English readers would read it as US dollars, so English says COL$.
+export const CUR = isEs ? "$" : "COL$";
+export const money = (n) => (n == null ? "–" : CUR + compact(n));
+export const dollars = (n) => (n == null ? "–" : CUR + Math.round(n).toLocaleString(locale));
 export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString(locale));
 export const pct = (x, d = 1) => (x == null ? "–" : dec((x * 100).toFixed(d)) + "%");
 

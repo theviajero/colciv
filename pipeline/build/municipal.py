@@ -20,6 +20,25 @@ REQUIRES = ["_world", "boundaries", "dane_population", "dane_value_added", "dane
 PRODUCES = ["lenses.json", "counties.json"]
 
 YEAR = 2025
+FIELD_HIGHER = {"income": "good", "poverty": "bad", "nbi": "bad", "formality": "good", "internet": "good",
+                "students": "good", "saber11": "good"}
+FIELD_META = {  # key → (unit, description)
+    "population": ("people", f"Residents in {YEAR} (DANE projections)."),
+    "land_km2": ("km²", "Approximate land area from the hex samples that fall in the municipality."),
+    "density": ("people / km²", "Population ÷ approximate area."),
+    "growth": ("change", f"Population change 2018–{YEAR}."),
+    "urban": ("share", "Share living in the municipal seat (cabecera)."),
+    "gdp": ("COP", "Municipal value added (DANE), latest year, current pesos."),
+    "income": ("COP per resident", "Value added ÷ population."),
+    "poverty": ("share", "Multidimensional poverty (IPM), Censo 2018."),
+    "nbi": ("share", "Unmet basic needs (NBI), Censo 2018."),
+    "formality": ("share", "Health affiliates in the contributory regime (April 2022)."),
+    "internet": ("per resident", "Fixed internet accesses per resident (MinTIC)."),
+    "students": ("per 1,000 residents", "Higher-education students per 1,000 residents (SNIES 2021)."),
+    "saber11": ("score 0–500", "Average Saber 11 global score (ICFES 2020-2)."),
+    "forest": ("share", "Tree cover share (WorldCover)."), "crop": ("share", "Cropland share (WorldCover)."),
+    "developed": ("share", "Built-up share (WorldCover)."),
+}
 
 GROUPS = [
     {"id": "people", "name": "People", "i18n": {"es": {"name": "Población"}}},
@@ -298,7 +317,9 @@ def build() -> None:
                      m.get("saber11"), share("forest"), share("crop"), share("developed"), cbsa.get(g), cell])
     write_web("counties.json", {
         "vintage": f"DANE {YEAR}",
-        "fields": [{"key": k, "label": en, "format": f, "source": s, "i18n": {"es": {"label": es}}} for k, en, es, f, s in fields],
+        "fields": [{"key": k, "label": en, "format": f, "source": s, "unit": FIELD_META.get(k, ("", ""))[0],
+                    "higher_is": FIELD_HIGHER.get(k, "neutral"), "description": FIELD_META.get(k, ("", en))[1] or en,
+                    "i18n": {"es": {"label": es}}} for k, en, es, f, s in fields],
         "columns": [f[0] for f in fields],
         "rows": rows,
     })

@@ -1,5 +1,6 @@
 // City View data model: everything the city screen and its map layer show, derived from cities.json,
 // nation.json, lenses.json, world.json and resources.json. Pure functions over app.data / app.w (no DOM).
+import { t } from "../../i18n.js";
 
 // Industry → short label, district colour (the medallion behind its icon) and icon id (icons.js i-<key>).
 export const INDUSTRY = {
@@ -30,15 +31,16 @@ export const industryIcon = (k) => `i-${k === "government" ? "public_admin" : k}
 // Land-use groups shown as a hex's "tile yield" (world.json pct keys → group). Cover ids give the map colour.
 export const LAND = [
   { key: "built", label: "Built-up", icon: "l-developed", cover: 9, keys: ["developed"] },
-  { key: "farm", label: "Farmland", icon: "l-farmland", cover: 7, keys: ["crop", "pasture"] },
-  { key: "forest", label: "Forest", icon: "l-forest", cover: 3, keys: ["forest"] },
-  { key: "open", label: "Open land", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
+  // WorldCover cannot tell cattle pasture from natural savanna: both are "grass", counted with crops here.
+  { key: "farm", label: "Crops & pasture", icon: "l-farmland", cover: 5, keys: ["crop", "pasture", "grass"] },
+  { key: "forest", label: "Forest", icon: "l-forest", cover: 2, keys: ["forest"] },
+  { key: "open", label: "Scrub & wetland", icon: null, cover: 4, keys: ["shrub", "wetland"] },
 ];
 
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
 const HEX_AREA = (R) => (3 * Math.sqrt(3) / 2) * R * R; // km² of one hex
 
-/** Industries by jobs (ACS C24030, where residents work) with location quotients vs the nation. */
+/** Industries by jobs with location quotients vs the nation (empty for Colombia: no municipal jobs table). */
 export function jobIndustries(city, nation) {
   const n = nation.nation;
   const total = city.employed || sum(city.jobs) || 1;
@@ -57,38 +59,30 @@ export function jobIndustries(city, nation) {
     .sort((a, b) => b.jobs - a.jobs);
 }
 
-/** GDP by industry (BEA CAGDP2) with shares and location quotients vs U.S. GDP shares. */
+// DANE's three large groups of activity (municipal value added), as the economy rows.
+export const SECTORS = {
+  primary: { label: "Primary activities: farming, livestock, forestry, fishing, mining and oil", short: "Primary", color: "#4f7a2a", icon: "y-food", emoji: "🌾" },
+  secondary: { label: "Secondary activities: manufacturing, construction and utilities", short: "Secondary", color: "#9a5a22", icon: "y-production", emoji: "⚙️" },
+  tertiary: { label: "Tertiary activities: commerce, transport, finance, government and other services", short: "Tertiary", color: "#5b3a7e", icon: "y-commerce", emoji: "🏪" },
+};
+
+/** Value added by activity group (DANE) with shares and location quotients vs Colombia's shares. */
 export function gdpIndustries(city, nation) {
-  const g = city.gdp_by_industry;
-  const ng = nation.nation.gdp_by_industry || {};
+  const g = city.gdp_by_sector;
+  const ng = nation.nation.gdp_by_sector || {};
   if (!g) return [];
-  // Shares of the metro's whole GDP (not of the disclosed industries only), so a withheld sector cannot inflate
-  // the others.
   const total = Number.isFinite(city.gdp) && city.gdp > 0 ? city.gdp : sum(g) || 1;
   const nTotal = Number.isFinite(nation.nation.gdp) && nation.nation.gdp > 0 ? nation.nation.gdp : sum(ng) || 1;
-  const est = new Set(city.gdp_estimated || []);
-  const rows = Object.entries(g)
+  return Object.entries(g)
     .filter(([, v]) => Number.isFinite(v) && v > 0)
     .map(([key, value]) => {
       const share = value / total, natShare = (ng[key] || 0) / nTotal;
+      const s = SECTORS[key] || { label: key, short: key, color: "#3a4a5e", icon: "•", emoji: "•" };
       return {
-        key, value, share, natShare, lq: natShare > 0 ? share / natShare : null, estimated: est.has(key),
-        label: key === "government" ? "Government" : nation.industries?.[key] || key,
-        short: INDUSTRY[key]?.short || key, color: INDUSTRY[key]?.color || "#3a4a5e", icon: industryIcon(key),
+        key, value, share, natShare, lq: natShare > 0 ? share / natShare : null,
+        label: t(s.label), short: t(s.short), color: s.color, icon: s.icon, emoji: s.emoji,
       };
-    })
-    .sort((a, b) => b.value - a.value);
-  // What BEA still withholds after recovery, as its own grey row.
-  const und = Number.isFinite(city.gdp_undisclosed) ? city.gdp_undisclosed
-    : Object.values(g).some((v) => v == null) && Number.isFinite(city.gdp) ? Math.max(0, city.gdp - sum(g)) : 0;
-  if (und > 0) {
-    const missing = Object.entries(g).filter(([, v]) => v == null).map(([k]) => k);
-    rows.push({
-      key: "undisclosed", value: und, share: und / total, natShare: 0, lq: null, undisclosed: true, missing,
-      label: "Undisclosed by BEA", short: "Undisclosed", color: "#4a5260", icon: "lock",
     });
-  }
-  return rows;
 }
 
 function landOf(w, cell) {
@@ -151,8 +145,7 @@ export function buildModel(app, city) {
     };
   });
 
-  // Industries (ACS) and GDP by industry (BEA). The map's districts are the real ones from districts.json (BLS
-  // QCEW), placed by placeDistricts() once that file arrives; until then there are none.
+  // Value added by activity group (DANE). There are no districts in Colombia's data, so none are placed.
   const inds = jobIndustries(city, nation);
   const gdpInds = gdpIndustries(city, nation);
   // District plaques go on footprint hexes near the centre that have no resource site and no other city; the rest
@@ -230,8 +223,5 @@ export function resourceValue(item, type, compact) {
   if (!Number.isFinite(v)) return "";
   const u = type?.unit || "";
   if (u === "MW") return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)} GW` : `${Math.round(v)} MW`;
-  if (u === "employees") return `${compact(v)} workers`;
-  if (/tons/.test(u)) return `${compact(v)} t/yr`;
-  if (/km²/.test(u)) return `${compact(v)} km² play`;
   return `${compact(v)} ${u}`.trim();
 }
