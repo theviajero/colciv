@@ -82,7 +82,7 @@
   {
     "id": "plants_mw_total",
     "source": "power_plants",
-    "label": "Capacity of the 110 power sites on the map: sum of MW (hydro, gas, coal, solar, wind; only sites above each type's threshold; no nuclear or battery; mixed vintage, WRI 2021 + UPME)",
+    "label": "Capacity of the 110 power sites on the map: sum of MW (hydro, gas, coal, solar, wind; only sites above each type's threshold; no nuclear or battery; mixed vintage: WRI GPPD v1.3 (2021) + UPME FNCER)",
     "value": 18461.1,
     "unit": "MW",
     "year": null

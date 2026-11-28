@@ -80,15 +80,18 @@ def ours_figures(web_dir: Path = WEB_DATA) -> list[dict]:
     parks = [w for w in wonders if w["rule"] == "national_park"]
     unesco = [w for w in wonders if w["rule"] == "unesco"]
     ports_year = _single(p["year"] for p in infra["ports"])
+    poverty_year = _vintage_year(vintages, "dane_poverty")
+    snies_year = _vintage_year(vintages, "snies")
+    landcover_year = _vintage_year(vintages, "landcover")
     airports_year = _single(a["year"] for a in airports)
 
     figs = [
         # Population: citizens.json carries the all-municipality total (dane_ages, includes 88); nation.json excludes 88.
         _fig("pop_national_2025", "dane_ages",
-             "Population 2025, DANE projections, all municipalities incl. San Andrés (code 88)",
+             f"Population {citizens['year']}, DANE projections, all municipalities incl. San Andrés (code 88)",
              all_ages["total"], "people", citizens["year"]),
         _fig("pop_national_nation_json_2025", "dane_population",
-             "Population 2025 as totalled in nation.json (national scope): DANE projections, EXCLUDING "
+             f"Population {nation_year} as totalled in nation.json (national scope): DANE projections, EXCLUDING "
              "San Andrés (code 88)",
              nation["population"], "people", nation_year),
         _fig("pop_bogota_2025", "dane_population",
@@ -103,17 +106,17 @@ def ours_figures(web_dir: Path = WEB_DATA) -> list[dict]:
              "excl. San Andrés (code 88)",
              len(states), "count", _vintage_year(vintages, "boundaries")),
         _fig("va_national_2024", "dane_value_added",
-             "Municipal value added 2024 (provisional), national scope: all municipalities excl. San Andrés, "
+             f"Municipal value added {nation['gdp_year']} (provisional), national scope: all municipalities excl. San Andrés, "
              "current COP",
              nation["gdp"], "COP", nation["gdp_year"]),
         _fig("va_bogota_2024", "dane_value_added",
              f"Municipal value added {bogota['gdp_year']} (provisional), {bogota['name']}, current COP",
              bogota["gdp"], "COP", bogota["gdp_year"]),
         _fig("ipm_bogota_2018", "dane_poverty",
-             f"Multidimensional poverty index (IPM), {bogota['name']}, Censo 2018, share of population (0-1)",
+             f"Multidimensional poverty index (IPM), {bogota['name']}, Censo {poverty_year}, share of population (0-1)",
              bogota["ipm"], "share 0-1", _vintage_year(vintages, "dane_poverty")),
         _fig("ipm_national_2018", "dane_poverty",
-             "Multidimensional poverty index (IPM), national scope excl. San Andrés, Censo 2018, "
+             f"Multidimensional poverty index (IPM), national scope excl. San Andrés, Censo {poverty_year}, "
              "share of population (0-1)",
              nation["ipm"], "share 0-1", _vintage_year(vintages, "dane_poverty")),
         _fig("crude_bpd_national", "oil_fields",
@@ -123,7 +126,7 @@ def ours_figures(web_dir: Path = WEB_DATA) -> list[dict]:
         # Power: MW of mapped sites only; the vintage mixes WRI 2021 with UPME renewables, so no single year.
         _fig("plants_mw_total", "power_plants",
              f"Capacity of the {mw_sites} power sites on the map: sum of MW (hydro, gas, coal, solar, wind; only "
-             "sites above each type's threshold; no nuclear or battery; mixed vintage, WRI 2021 + UPME)",
+             f"sites above each type's threshold; no nuclear or battery; mixed vintage: {vintages['power_plants']})",
              mw_total, "MW", None),
         _fig("airport_pax_eldorado", "airports",
              f"Boarding passengers {eldorado['year']} at El Dorado (BOG), Bogotá, Aerocivil origin-destination data",
@@ -161,11 +164,11 @@ def ours_figures(web_dir: Path = WEB_DATA) -> list[dict]:
              "accesses, not households",
              nation["internet"], "accesses per resident", _vintage_year(vintages, "internet")),
         _fig("students_national_2021", "snies",
-             "Higher-education students 2021 (SNIES enrolment), national scope excl. San Andrés; "
+             f"Higher-education students {snies_year} (SNIES enrolment), national scope excl. San Andrés; "
              "the nation's science yield",
              nation["yields"]["science"], "students", _vintage_year(vintages, "snies")),
         _fig("students_bogota_2021", "snies",
-             f"Higher-education students 2021 (SNIES enrolment), {bogota['name']}; the city's science yield",
+             f"Higher-education students {snies_year} (SNIES enrolment), {bogota['name']}; the city's science yield",
              bogota["yields"]["science"], "students", _vintage_year(vintages, "snies")),
         _fig("coal_mines_tonnes", "mining",
              f"Coal production of the {coal['count']} mapped mines, sum, tonnes per year (ANM royalties; "
@@ -176,7 +179,7 @@ def ours_figures(web_dir: Path = WEB_DATA) -> list[dict]:
              "a mapped subset, not a national total)",
              gold["value"], "kg/year", _vintage_year(vintages, "mining")),
         _fig("forest_share_hexes", "landcover",
-             "Share of land hexes whose dominant land cover is forest (hex count, not area; ESA WorldCover 2021)",
+             f"Share of land hexes whose dominant land cover is forest (hex count, not area; ESA WorldCover {landcover_year})",
              round(forest_hexes / len(land), 4), "share 0-1", _vintage_year(vintages, "landcover")),
         _fig("rivers_count", "natural_earth",
              "Rivers drawn on the map (Natural Earth 1:10m, clipped to the map)",

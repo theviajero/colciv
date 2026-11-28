@@ -6,7 +6,9 @@ from pathlib import Path
 
 from pipeline.audit import ours_figures
 
-WEB = Path(__file__).resolve().parents[1] / "web" / "data"
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web" / "data"
+DANE_POPULATION = ROOT / "data" / "interim" / "dane_population.json"
 
 # Hard-coded on purpose: the test must not derive its expectations from the module under test.
 EXPECTED_NULL_IDS = {"dane_gdp_dept_national", "formal_work_national", "saber11_national"}
@@ -81,10 +83,15 @@ class OursFiguresTest(unittest.TestCase):
             for token in scope:
                 self.assertIn(token, f["label"], f"{fid} label must state its scope ({token!r})")
 
-    def test_all_municipality_total_is_above_nation_json_total(self):
-        # nation.json excludes San Andrés (88); the dane_ages total includes it, so it must be larger.
+    @unittest.skipUnless(DANE_POPULATION.exists(), "needs data/interim (git-ignored): run `pipeline process dane_population`")
+    def test_gap_between_all_municipalities_and_nation_json_is_the_88_populations(self):
+        # The 88xxx municipality populations come from the DANE interim (not web/data): read them, sum them.
+        municipios = json.loads(DANE_POPULATION.read_text(encoding="utf-8"))["data"]["municipios"]
+        year = str(self.by_id["pop_national_2025"]["year"])
+        san_andres = sum(m["total"][year] for code, m in municipios.items() if code.startswith("88"))
+        self.assertGreater(san_andres, 0)
         gap = self.by_id["pop_national_2025"]["value"] - self.by_id["pop_national_nation_json_2025"]["value"]
-        self.assertGreater(gap, 0)
+        self.assertEqual(gap, san_andres)
         self.assertEqual(self.by_id["pop_national_2025"]["year"], self.by_id["pop_national_nation_json_2025"]["year"])
 
     def test_years_come_from_data_where_available(self):
