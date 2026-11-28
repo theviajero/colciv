@@ -19,6 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
+import { localize, LANGS, lang as LANG, setLang, t } from "./i18n.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -26,7 +27,7 @@ async function loadJSON(name, optional = false) {
   try {
     const r = await fetch(`data/${name}.json`);
     if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
-    return await r.json();
+    return localize(await r.json());
   } catch (err) {
     if (optional) return null;
     throw err;
@@ -49,7 +50,17 @@ const DOUBLE_MS = 260;
 const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
+// Static text in index.html: data-i18n (text), -title, -aria (aria-label) and -placeholder hold the English text.
+function translateStatic() {
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
+  document.title = t("colciv — Colombia as a strategy game");
+}
+
 async function main() {
+  translateStatic();
   const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
@@ -530,12 +541,12 @@ async function main() {
     announceEl.textContent = "";
     setTimeout(() => (announceEl.textContent = text), 30);
   };
-  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "State";
+  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || t("Department");
 
   function describeCanvas() {
-    const parts = ["Hex map of the contiguous United States", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
-    if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
-    else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
+    const parts = [t("Hex map of Colombia"), state.lens ? t("coloured by the {name} lens", { name: state.lens.name }) : t("showing terrain")];
+    if (state.selectedCity) parts.push(t("{name} selected", { name: state.selectedCity.name }));
+    else if (state.selectedState != null) parts.push(t("{name} selected", { name: stateName(state.selectedState) }));
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
@@ -553,7 +564,7 @@ async function main() {
     state.selectedState = null;
     app.panels.city(city, panelCtx());
     if (fly && city.cell != null) focusCity(city);
-    announce(`${city.name} selected. ${city.full || ""}`);
+    announce(`${t("{name} selected", { name: city.name })}. ${city.full || ""}`);
     afterSelect();
   }
 
@@ -563,7 +574,7 @@ async function main() {
     state.selectedState = idx;
     app.panels.state(idx, panelCtx());
     if (fly) focusState(idx);
-    announce(`${stateName(idx)} selected.`);
+    announce(`${t("{name} selected", { name: stateName(idx) })}.`);
     afterSelect();
   }
 
@@ -572,7 +583,7 @@ async function main() {
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
-    if (had) announce("Selection closed.");
+    if (had) announce(t("Selection closed."));
     afterSelect();
   }
 
@@ -660,12 +671,21 @@ async function main() {
     if (b) b.innerHTML = html;
     return b;
   };
-  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">Share</span>`);
+  const langEl = document.getElementById("lang-switch");
+  if (langEl) {
+    langEl.innerHTML = LANGS.map((l) => `<button type="button" class="lang-btn${l.id === LANG ? " on" : ""}" data-lang="${l.id}"
+      aria-pressed="${l.id === LANG}" title="${l.name}" lang="${l.id}">${l.label}</button>`).join("");
+    langEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lang]");
+      if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang);
+    });
+  }
+  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">${t("Share")}</span>`);
   setBtn("btn-help", icon("help", "?", { size: 15 }));
-  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">Almanac</span>`);
+  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">${t("Almanac")}</span>`);
   const searchIc = document.querySelector(".search-ic");
   if (searchIc) searchIc.innerHTML = icon("search", "🔍", { size: 14 });
-  document.querySelector(".search-kbd")?.setAttribute("title", "Press / or Ctrl K to search");
+  document.querySelector(".search-kbd")?.setAttribute("title", t("Press / or Ctrl K to search"));
 
   const search = initSearch({
     cities,
@@ -786,7 +806,7 @@ async function main() {
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
-      return `united-states-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
+      return `colombia-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
     onToast: toast,
   });
@@ -838,7 +858,7 @@ async function main() {
       const on = !document.body.classList.contains("minimap-on");
       document.body.classList.toggle("minimap-on", on);
       mmBtn.setAttribute("aria-pressed", String(on));
-      mmBtn.setAttribute("aria-label", on ? "Hide the minimap" : "Show the minimap");
+      mmBtn.setAttribute("aria-label", on ? t("Hide the minimap") : t("Show the minimap"));
       minimap.draw();
     };
   }
@@ -1275,5 +1295,5 @@ main().catch((err) => {
   const el = document.getElementById("loading");
   if (!el) return;
   el.classList.add("error");
-  el.textContent = `Could not load the map data (${err.message}). Run "uv run python -m pipeline all" and serve web/ over HTTP.`;
+  el.textContent = t("Could not load the map data ({msg}). Run \"uv run python -m pipeline all\" and serve web/ over HTTP.", { msg: err.message });
 });

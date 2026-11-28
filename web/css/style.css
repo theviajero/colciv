@@ -547,3 +547,10 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .yr-total > b { font-size: 30px; }
   .yr-row { padding: 7px 8px; }
 }
+
+/* Language switch (ES | EN) */
+.lang-switch { display: inline-flex; border: 1px solid rgba(201, 164, 92, 0.45); border-radius: 6px; overflow: hidden; margin-right: 4px; }
+.lang-btn { background: transparent; color: #cdb98d; border: 0; font-weight: 600; font-size: 11px; line-height: 1; font-family: var(--sans); letter-spacing: .06em; padding: 6px 7px; cursor: pointer; }
+.lang-btn + .lang-btn { border-left: 1px solid rgba(201, 164, 92, 0.35); }
+.lang-btn.on { background: rgba(201, 164, 92, 0.25); color: #f8f0d8; }
+.lang-btn:focus-visible { outline: 2px solid #f2c94c; outline-offset: -2px; }

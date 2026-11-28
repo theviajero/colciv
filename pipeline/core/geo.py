@@ -1,7 +1,7 @@
 """Small, dependency-free geometry helpers.
 
-Everything on the map lives in "map km": an Albers equal-area projection of the
-contiguous US, shifted so the top-left of the map is (0, 0) and y points *down*
+Everything on the map lives in "map km": an Albers equal-area projection centred
+on Colombia (standard parallels 0.5°N and 9.5°N), shifted so the top-left of the map is (0, 0) and y points *down*
 (like screen coordinates). Both the hex grid and the browser use this space.
 """
 
@@ -18,9 +18,12 @@ R_EARTH_KM = 6371.0088
 
 
 class Albers:
-    """Albers equal-area conic, standard USGS parameters for the lower 48."""
+    """Albers equal-area conic tuned for Colombia (web/js/render/art/terrain.js mirrors these constants).
 
-    def __init__(self, lat1=29.5, lat2=45.5, lat0=37.5, lon0=-96.0):
+    Standard parallels 0.5°N and 9.5°N bracket the continental territory (-4.2°S … 12.5°N); scale error
+    stays under ~1.5% everywhere on the map, and areas are exact."""
+
+    def __init__(self, lat1=0.5, lat2=9.5, lat0=4.5, lon0=-73.5):
         p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
         self.lon0 = math.radians(lon0)
         self.n = (math.sin(p1) + math.sin(p2)) / 2

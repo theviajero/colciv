@@ -148,7 +148,7 @@ const TEX_ALPHA = { far: 0.55, mid: 0.8, near: 1, close: 1 };
 function texFamily(w, i) {
   const cv = w.cover[i], rel = w.relief[i];
   if (cv === COVER.ICE) return "snow";
-  if (rel >= 2) return rel === 3 || w.raw.elev[i] > 2600 ? "snowrock" : "rock";
+  if (rel >= 2) return (w.raw.elev_max ? w.raw.elev_max[i] : w.raw.elev[i]) > 4500 ? "snowrock" : "rock";
   switch (cv) {
     case COVER.DECIDUOUS: case COVER.EVERGREEN: case COVER.MIXED: return "canopy";
     case COVER.SCRUB: return "sand";
@@ -373,13 +373,13 @@ function speckle(g, S, r, n, dark, light) {
 // Albers equal-area conic of the pipeline (pipeline/core/geo.py Albers + MapProjection); keep in sync.
 const RAD = Math.PI / 180;
 const ALBERS = (() => {
-  const RE = 6371.0088, p1 = 29.5 * RAD, p2 = 45.5 * RAD, p0 = 37.5 * RAD;
+  const RE = 6371.0088, p1 = 0.5 * RAD, p2 = 9.5 * RAD, p0 = 4.5 * RAD;
   const n = (Math.sin(p1) + Math.sin(p2)) / 2;
   const c = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
-  return { RE, n, c, rho0: (RE * Math.sqrt(c - 2 * n * Math.sin(p0))) / n, lon0: -96 };
+  return { RE, n, c, rho0: (RE * Math.sqrt(c - 2 * n * Math.sin(p0))) / n, lon0: -73.5 };
 })();
 // The shipped grid's projection (data/interim/_world.json), used when world.json does not carry `projection`.
-const SHIPPED_PROJ = { min_x: -2350.109311515341, max_y: 1559.2228881834299, margin: 200, grid: [25, 117, 90] };
+const SHIPPED_PROJ = { min_x: NaN, max_y: NaN, margin: -1, grid: [0, 0, 0] }; // world.json always carries `projection`
 const geoTables = new WeakMap();
 
 function geoTable(w) {
@@ -414,22 +414,20 @@ function onPlateau(w, i) {
   if (e < 1400 || e > 2400) return false; // tablelands, not the high ranges or the low desert
   const t = geo(w, i);
   if (!t) return hash01(i, 97) < 0.5; // synthetic worlds (the dev gallery): some high desert
-  const lon = t.lon[i], lat = t.lat[i];
-  return lat > 35.8 && lat < 38.6 && lon > -112.6 && lon < -107.8;
+  // Colombia: the Tatacoa desert (Huila) is the one badlands landscape; it is low (~450 m), so this stays off.
+  return false;
 }
 
 /** The Great Basin (Nevada, western Utah, eastern Oregon and California): basin-and-range country. */
 function inGreatBasin(w, i) {
-  const t = geo(w, i);
-  if (!t) return false;
-  const lon = t.lon[i], lat = t.lat[i];
-  return lat > 36.2 && lat < 43.6 && lon > -120.3 && lon < -111.8;
+  // Colombia has no basin-and-range country.
+  return false && geo(w, i);
 }
 
 /** Centre-pivot irrigation belongs to the dry High Plains and the West (west of ~98°W). */
 function pivotCountry(w, i) {
-  const t = geo(w, i);
-  return !t || t.lon[i] < -98;
+  // Centre pivots are rare in Colombia (fields are irrigated by gravity or rain-fed).
+  return false && geo(w, i);
 }
 
 // --- 2. cropland patchwork ----------------------------------------------------------------------------------------
@@ -675,8 +673,10 @@ function planCell(env, i) {
   // Snow from absolute height: the highest sample in the hex (world.json elev_max) catches ranges like the Sierra
   // Nevada whose mean is held down by their valleys. Arid ranges stay bare below ~3200 m.
   const emax = w.raw.elev_max ? w.raw.elev_max[i] : elev;
-  const snowy = cv === COVER.ICE || rel === 3 || (desert ? elev > 3000 || emax > 3200 : elev > 2400 || emax > 3000);
-  const alpine = rel === 3 || (rel === 2 && emax > 3500); // the tallest summits get the big snow-capped peak
+  // Tropical Andes: the permanent snow line sits near 4,800 m (nevados del Ruiz, Tolima, Cocuy, Sierra Nevada de
+  // Santa Marta); ETOPO1's ~2 km cells smooth the summits down, so the highest sample is compared with 4,500 m.
+  const snowy = cv === COVER.ICE || emax > 4500 || elev > 4200;
+  const alpine = rel === 3 || (rel === 2 && emax > 3800); // páramo and the high cordilleras get the big peaks
   const near = atLeast(lod, "near"), mid = atLeast(lod, "mid"), close = lod === "close";
   const c = { w, i, h, vary, up, rel, cv, elev, alpine, isForest, forestPct, desert, snowy, near, lod, city, bridges: env.bridges };
 
@@ -713,7 +713,7 @@ function planCell(env, i) {
   if (isForest && forestPct >= 20 && !onHill) {
     const d = forestPct / 100;
     const n = lod === "far" ? (d >= 0.45 ? 1 : 0) : lod === "mid" ? (d >= 0.6 ? 3 : 2) : lod === "near" ? (d >= 0.6 ? 4 : d >= 0.4 ? 3 : 2) : d >= 0.6 ? 5 : 3;
-    const kind = cv === COVER.DECIDUOUS ? "decid" : cv === COVER.EVERGREEN ? (elev > 2200 ? "conifsnow" : "conif") : "mixed";
+    const kind = cv === COVER.DECIDUOUS ? "decid" : cv === COVER.EVERGREEN ? "conif" : "mixed";
     const L = CLUMPS[n] || [];
     const f = lod === "far" ? 1.3 : 1;
     L.forEach(([px, py], k) => up("clump", kind, vary(20 + k, 8), px + (h(30 + k) - 0.5) * 0.1, py + (h(40 + k) - 0.5) * 0.06, f * (0.88 + h(50 + k) * 0.22)));
@@ -804,7 +804,7 @@ function planCell(env, i) {
 
   // Scattered trees in non-forest cells (woodlots, hedgerows, riparian strips).
   if (forestPct >= 20) {
-    const kind = cv === COVER.SCRUB || elev > 1500 ? "conif" : "decid";
+    const kind = cv === COVER.SCRUB || elev > 1500 ? "decid" : h(399) < 0.5 ? "conif" : "decid";
     if (onHill) {
       onTops(near && forestPct >= 30 ? 2 : 1, 410, (px, py, z, k) => up("clump", kind === "conif" ? "conif" : "mixed", vary(410 + k, 8), px, py + 0.04, 0.55 + h(430 + k) * 0.12, z));
     } else {
@@ -909,7 +909,7 @@ function planHills(c) {
  */
 function planWoodedHills(c) {
   const { w, i, h, vary, up, cv, elev, isForest, forestPct, lod, bridges } = c;
-  const conif = cv === COVER.EVERGREEN || (!isForest && (cv === COVER.SCRUB || elev > 1500));
+  const conif = cv === COVER.EVERGREEN;
   const mixed = cv === COVER.MIXED;
   const base = (w.coverRGB && w.coverRGB[cv]) || [96, 120, 64];
   const tone = `${cv}.${mix(base, [134, 124, 78], 0.5).map((q) => q | 0).join(".")}`;
@@ -1099,10 +1099,11 @@ const DECID = [
   { deep: "#3a3412", dark: "#5c5420", mid: "#8c8132", light: "#bfa54a", hi: "#e7cf82" },
   { deep: "#3c2410", dark: "#6a3c1a", mid: "#a35c2a", light: "#cf8a3e", hi: "#efc27a" },
 ];
+// Former conifer palettes, now the tropical trees': saturated rainforest greens.
 const CONIF = [
-  { deep: "#0d2318", dark: "#163423", mid: "#25523a", light: "#3e7650", hi: "#6e9e6e" },
-  { deep: "#10281a", dark: "#1b3a26", mid: "#2f5f3a", light: "#4d8455", hi: "#82b078" },
-  { deep: "#0c2420", dark: "#132e28", mid: "#1f4a3f", light: "#356c5a", hi: "#629682" },
+  { deep: "#0b2410", dark: "#14401a", mid: "#22662a", light: "#3f8f3a", hi: "#86c35e" },
+  { deep: "#0d2a14", dark: "#18461f", mid: "#2a7031", light: "#4b9a45", hi: "#93cc6a" },
+  { deep: "#0a2616", dark: "#123f22", mid: "#1f6234", light: "#38874a", hi: "#78b874" },
 ];
 
 /** Deciduous tree with its base at (x, y) and height h: trunk, a canopy of shaded lobes, highlight dabs. */
@@ -1161,57 +1162,75 @@ function decidTree(g, x, y, h, pal, px, shadow = true) {
   }
 }
 
-/** Conifer with its base at (x, y) and height h: stacked two-tone tiers, optional snow on the tier tops. */
-function conifTree(g, x, y, h, pal, px, shadow = true, snow = false) {
+/**
+ * Tropical tree with its base at (x, y) and height h (Colombia has no conifer forests, so the "conifer" slots of the
+ * original art draw these): about a third are palms (a thin curved trunk and a crown of drooping fronds), the rest
+ * tall emergent canopy trees (a long trunk with an umbrella crown, like a ceiba). `snow` is ignored.
+ */
+function conifTree(g, x, y, h, pal, px, shadow = true, snow = false) { // eslint-disable-line no-unused-vars
+  const palm = ((Math.abs(x * 1000 + y * 7919 + h * 104729) | 0) % 3) === 0;
   if (shadow) softShadow(g, x + h * 0.26, y, h * 0.34, h * 0.1, 0.34);
-  g.fillStyle = "#3a2a1a";
-  g.fillRect(x - h * 0.025, y - h * 0.16, h * 0.05, h * 0.16);
-  const tiers = 3;
-  for (let t = 0; t < tiers; t++) {
-    const yb = y - h * (0.1 + t * 0.24);
-    const ya = t === tiers - 1 ? y - h : yb - h * (0.42 - t * 0.04);
-    const wd = h * (0.25 - t * 0.055);
-    const path = () => {
-      g.beginPath();
-      g.moveTo(x, ya);
-      g.quadraticCurveTo(x - wd * 0.3, yb - (yb - ya) * 0.35, x - wd, yb);
-      g.lineTo(x - wd * 0.45, yb - h * 0.025);
-      g.lineTo(x, yb + h * 0.02);
-      g.lineTo(x + wd * 0.45, yb - h * 0.025);
-      g.lineTo(x + wd, yb);
-      g.quadraticCurveTo(x + wd * 0.3, yb - (yb - ya) * 0.35, x, ya);
-      g.closePath();
-    };
-    path();
-    g.strokeStyle = pal.deep;
-    g.lineWidth = px * 1.6;
+  if (palm) {
+    const lean = (x * 37 % 1) * 0.12 - 0.06;
+    const tx = x + h * (0.1 + lean), ty = y - h * 0.92;
+    g.strokeStyle = "#5a4630";
+    g.lineWidth = Math.max(px, h * 0.05);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + h * 0.02, y - h * 0.5, tx, ty);
     g.stroke();
-    const gr = g.createLinearGradient(x - wd, 0, x + wd, 0);
-    gr.addColorStop(0, pal.light);
-    gr.addColorStop(0.46, pal.mid);
-    gr.addColorStop(0.54, pal.dark);
-    gr.addColorStop(1, pal.deep);
-    g.fillStyle = gr;
-    g.fill();
-    if (snow) {
-      g.fillStyle = "rgba(245,249,253,.92)";
+    // Fronds: drooping arcs around the crown, dark first, then lit ones on the upper left.
+    const frond = (ang, len, col, wdt) => {
+      const ex = tx + Math.cos(ang) * len, ey = ty + Math.sin(ang) * len * 0.55 + len * 0.28;
+      g.strokeStyle = col;
+      g.lineWidth = wdt;
       g.beginPath();
-      g.moveTo(x, ya);
-      g.quadraticCurveTo(x - wd * 0.2, ya + (yb - ya) * 0.3, x - wd * 0.55, ya + (yb - ya) * 0.62);
-      g.lineTo(x - wd * 0.1, ya + (yb - ya) * 0.45);
-      g.lineTo(x + wd * 0.2, ya + (yb - ya) * 0.35);
-      g.closePath();
+      g.moveTo(tx, ty);
+      g.quadraticCurveTo(tx + Math.cos(ang) * len * 0.6, ty + Math.sin(ang) * len * 0.5 - len * 0.22, ex, ey);
+      g.stroke();
+    };
+    g.lineCap = "round";
+    for (let k = 0; k < 7; k++) frond((k / 7) * TAU + 0.3, h * 0.34, pal.deep, Math.max(px * 1.6, h * 0.075));
+    for (let k = 0; k < 7; k++) frond((k / 7) * TAU + 0.3, h * 0.32, k < 3 || k > 5 ? pal.light : pal.mid, Math.max(px, h * 0.05));
+    g.fillStyle = "#6b4f2a";
+    g.beginPath();
+    g.arc(tx, ty + h * 0.03, h * 0.035, 0, TAU);
+    g.fill();
+    g.lineCap = "butt";
+    return;
+  }
+  // Emergent tree: tall trunk, flat-topped spreading crown.
+  g.fillStyle = "#5b4630";
+  g.fillRect(x - h * 0.03, y - h * 0.62, h * 0.06, h * 0.62);
+  g.fillStyle = "#33261a";
+  g.fillRect(x + h * 0.005, y - h * 0.62, h * 0.025, h * 0.62);
+  const cy = y - h * 0.74, rx = h * 0.32, ry = h * 0.17;
+  const lobes = [[-0.62, 0.15, 0.55], [0.6, 0.18, 0.55], [-0.25, -0.2, 0.62], [0.28, -0.18, 0.6], [0, 0.12, 0.75]];
+  const body = (grow) => {
+    g.beginPath();
+    for (const [dx, dy, f] of lobes) {
+      g.moveTo(x + dx * rx + f * rx + grow, cy + dy * ry * 2);
+      g.ellipse(x + dx * rx, cy + dy * ry * 2, f * rx + grow, f * ry * 1.3 + grow, 0, 0, TAU);
+    }
+  };
+  body(px * 1.1);
+  g.fillStyle = pal.deep;
+  g.fill();
+  body(0);
+  const gr = g.createLinearGradient(x - rx, cy - ry, x + rx * 0.6, cy + ry);
+  gr.addColorStop(0, pal.light);
+  gr.addColorStop(0.45, pal.mid);
+  gr.addColorStop(1, pal.dark);
+  g.fillStyle = gr;
+  g.fill();
+  if (h / px > 16) {
+    g.fillStyle = pal.hi;
+    g.globalAlpha = 0.5;
+    for (const [dx, dy] of [[-0.45, -0.25], [-0.1, -0.35], [0.2, -0.28]]) {
+      g.beginPath();
+      g.ellipse(x + dx * rx, cy + dy * ry * 2, rx * 0.16, ry * 0.3, 0, 0, TAU);
       g.fill();
     }
-  }
-  if (h / px > 20) {
-    g.strokeStyle = pal.hi;
-    g.globalAlpha = 0.55;
-    g.lineWidth = px;
-    g.beginPath();
-    g.moveTo(x - h * 0.02, y - h * 0.95);
-    g.lineTo(x - h * 0.09, y - h * 0.62);
-    g.stroke();
     g.globalAlpha = 1;
   }
 }

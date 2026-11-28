@@ -113,7 +113,7 @@ def xlsx_records(path: Path, header_cell: str, sheet: str | None = None) -> Iter
             yield {name: row.get(col, "") for col, name in header.items()}
 
 
-def num(text: str) -> float | None:
+def num(text: str | None) -> float | None:
     try:
         return float(text)
     except (TypeError, ValueError):

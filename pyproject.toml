@@ -1,7 +1,7 @@
 [project]
-name = "usaciv"
+name = "colciv"
 version = "0.1.0"
-description = "A Civilization-style visualizer of the real United States"
+description = "A strategy-map visualizer of the real Colombia (Spanish and English), forked from usaciv"
 requires-python = ">=3.11"
 dependencies = []  # standard library only, on purpose
 
