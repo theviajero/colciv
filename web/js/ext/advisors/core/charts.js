@@ -9,6 +9,7 @@
 //   rampLegend / swatchLegend / sizeLegend → HTML strings
 // Every chart calls opts.onHover(item | null) and opts.onClick(item) and returns {setHot(key), el, ...}.
 import { esc, fin, clamp, scale, ticks, logTicks, rampColor } from "./util.js";
+import { pct } from "../../../format.js";
 
 /** Delegated hover / focus / click on [data-key] children. */
 function wire(root, find, { onHover, onClick }) {
@@ -133,11 +134,11 @@ export function shareBar(host, opts) {
   const root = document.createElement("div");
   root.className = "adv-share";
   root.innerHTML = `<div class="adv-share-bar" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${((p.value / tot) * 100).toFixed(0)}%`).join(", "))}">
-    ${parts.map((p) => `<i data-key="${esc(p.key)}" style="width:${((p.value / tot) * 100).toFixed(3)}%;background:${esc(p.color)}" title="${esc(`${p.label}: ${p.text ?? ""} (${((p.value / tot) * 100).toFixed(1)}%)`)}"></i>`).join("")}
+    ${parts.map((p) => `<i data-key="${esc(p.key)}" style="width:${((p.value / tot) * 100).toFixed(3)}%;background:${esc(p.color)}" title="${esc(`${p.label}: ${p.text ?? ""} (${pct(p.value / tot, 1)})`)}"></i>`).join("")}
   </div>
   ${opts.legend === false ? "" : `<div class="adv-swatches" role="list">${parts.map((p) => `<button type="button" role="listitem" class="adv-sw${p.key === opts.selected ? " sel" : ""}" data-key="${esc(p.key)}">
     <i style="background:${esc(p.color)}"></i>${p.icon ? `<span class="ic" aria-hidden="true">${p.icon}</span>` : ""}<span class="lb">${esc(p.label)}</span>
-    <span class="vl">${((p.value / tot) * 100).toFixed(p.value / tot < 0.01 ? 1 : 0)}%</span></button>`).join("")}</div>`}`;
+    <span class="vl">${pct(p.value / tot, p.value / tot < 0.01 ? 1 : 0)}</span></button>`).join("")}</div>`}`;
   host.appendChild(root);
   const byKey = new Map(parts.map((p) => [String(p.key), p]));
   wire(root, (t) => byKey.get(t.dataset.key), opts);
@@ -166,7 +167,7 @@ export function donut(host, opts) {
     const a0 = a, a1 = a + (p.value / tot) * Math.PI * 2 - (parts.length > 1 ? 0.012 : 0);
     a += (p.value / tot) * Math.PI * 2;
     const d = parts.length === 1 ? `M${R},1A${R - 1},${R - 1} 0 1 1 ${R - 0.01},1ZM${R},${th + 1}A${r0},${r0} 0 1 0 ${R + 0.01},${th + 1}Z` : arc(a0, a1);
-    return `<path ${opts.interactive === false ? "data-part" : "data-key"}="${esc(p.key)}" d="${d}" fill="${esc(p.color)}" fill-rule="evenodd" tabindex="-1"><title>${esc(`${p.label}: ${((p.value / tot) * 100).toFixed(1)}%`)}</title></path>`;
+    return `<path ${opts.interactive === false ? "data-part" : "data-key"}="${esc(p.key)}" d="${d}" fill="${esc(p.color)}" fill-rule="evenodd" tabindex="-1"><title>${esc(`${p.label}: ${pct(p.value / tot, 1)}`)}</title></path>`;
   }).join("");
   const root = document.createElement("div");
   root.className = "adv-donut";

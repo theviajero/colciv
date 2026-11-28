@@ -6,6 +6,7 @@
 //   link.base(h)   link.hover(h)   link.clear()
 // createBubbles(app, id): proportional circles drawn as a map overlay (world space), with hit testing.
 import { fin, withAlpha } from "./util.js";
+import { t as tr } from "../../../i18n.js";
 import { mapArea, frameBox, frameIfHidden } from "./frame.js";
 
 const HOVER_COLOR = "#fff3c4";
@@ -129,7 +130,7 @@ export function createLinker(app) {
       ctx.stroke();
       ctx.fill();
       ctx.restore();
-      label(ctx, `${t.label} (off screen)`, ax, ay + (cy > ay ? -18 : 18), area);
+      label(ctx, tr("{label} (off screen)", { label: t.label }), ax, ay + (cy > ay ? -18 : 18), area);
     }
     ctx.restore();
   }

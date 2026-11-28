@@ -89,12 +89,18 @@ RES_TYPES = [
     es({"id": "coal_plant", "name": "Coal plant", "category": "energy", "emoji": "🏭", "icon": "r-coal_plant", "color": "#8a8a8a", "unit": "MW",
         "description": "Coal power plants of 100 MW or more (WRI GPPD v1.3).", "source": "power_plants"},
        name="Termoeléctrica a carbón", description="Termoeléctricas a carbón de 100 MW o más (WRI GPPD v1.3)."),
-    es({"id": "solar", "name": "Solar farm", "category": "energy", "emoji": "☀️", "icon": "r-solar", "color": "#f2c94c", "unit": "MW",
-        "description": "Solar projects of 9 MW or more registered with UPME (FNCER), placed at their municipality's seat.", "source": "power_plants"},
-       name="Granja solar", description="Proyectos solares de 9 MW o más registrados en la UPME (FNCER), ubicados en la cabecera de su municipio."),
-    es({"id": "wind", "name": "Wind farm", "category": "energy", "emoji": "🌬️", "icon": "r-wind", "color": "#a8e0e8", "unit": "MW",
-        "description": "Wind projects registered with UPME (FNCER), placed at their municipality's seat (La Guajira).", "source": "power_plants"},
-       name="Parque eólico", description="Proyectos eólicos registrados en la UPME (FNCER), ubicados en la cabecera de su municipio (La Guajira)."),
+    es({"id": "solar", "name": "Solar project", "category": "energy", "emoji": "☀️", "icon": "r-solar", "color": "#f2c94c", "unit": "MW",
+        "description": "Solar projects of 9 MW or more registered with UPME (FNCER) with an estimated start date, placed at "
+        "their municipality's seat. A registration is not proof of operation: some projects are delayed or cancelled.",
+        "source": "power_plants"},
+       name="Proyecto solar", description="Proyectos solares de 9 MW o más registrados en la UPME (FNCER) con fecha estimada de "
+       "entrada, ubicados en la cabecera de su municipio. Un registro no prueba que opere: algunos están retrasados o cancelados."),
+    es({"id": "wind", "name": "Wind project", "category": "energy", "emoji": "🌬️", "icon": "r-wind", "color": "#a8e0e8", "unit": "MW",
+        "description": "Wind projects registered with UPME (FNCER) with an estimated start date, placed at their "
+        "municipality's seat (La Guajira). Most of La Guajira's registered wind capacity has not been built yet.",
+        "source": "power_plants"},
+       name="Proyecto eólico", description="Proyectos eólicos registrados en la UPME (FNCER) con fecha estimada de entrada, "
+       "ubicados en la cabecera de su municipio (La Guajira). La mayor parte de la capacidad eólica registrada en La Guajira aún no se ha construido."),
     es({"id": "oil", "name": "Oil field", "category": "energy", "emoji": "🛢️", "icon": "r-oil", "color": "#3a3a3a", "unit": "barrels / day",
         "description": "Oil fields producing 1,000 barrels a day or more on average (ANH fiscalised production, 2025). "
         "Fields in the same hex are summed.", "source": "oil_fields"},
@@ -137,6 +143,8 @@ def build_resources(loc: Locator, divi: dict):
             add(p["fuel"], p["name"], p["lon"], p["lat"], round(p["mw"]), p.get("detail"))
     for p in pp["renewables"]:
         d = divi.get(p.get("municipio") or "") or {}
+        if (p.get("date") or "9999") >= "2100":
+            continue  # no estimated start date (UPME writes 2999)
         if (p["fuel"] == "wind" or (p.get("mw") or 0) >= 9) and d.get("lon") is not None:
             add(p["fuel"], p["name"].title(), d["lon"], d["lat"], round(p["mw"] or 0, 1), p.get("date") or None)
     days = 30.4 * max(1, oil["months"])
@@ -303,7 +311,8 @@ def build_infrastructure(loc: Locator, world, grid, proj):
     write_web("infrastructure.json", {
         "version": 1,
         "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "rail": "Natural Earth v5.1.2 (1:10m)",
-                    "ports": ports_src["vintage"], "airports": air_src["vintage"]},
+                    "ports": ports_src["vintage"], "airports": air_src["vintage"],
+                    "i18n": {"es": {"ports": ports_src["vintage"].replace("months", "meses")}}},
         "sources": ["natural_earth_roads", "ports", "airports"],
         "rules": es({"roads": "Natural Earth 1:10m roads in Colombia, sampled every 3 km and snapped to hex-centre links. "
                      "Class 0: major highways (the trunk network); class 1: secondary highways and roads.",

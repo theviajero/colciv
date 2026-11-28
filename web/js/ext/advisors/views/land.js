@@ -1,12 +1,13 @@
-// Land advisor: national land cover, where each cover dominates, the states' make-up and who works the land.
+// Land advisor: national land cover, where each cover dominates, the departments' make-up and the primary economy.
 import { esc, fin, ratio } from "../core/util.js";
-import { pct, int, count3 } from "../core/fmt.js";
+import { pct, int, money } from "../core/fmt.js";
 import { shareBar, barList, donut, smallMultiples } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
 import { LAND_KEYS, LAND_LABEL, LAND_COLOR, rowsHighlight } from "../core/data.js";
+import { t as tr } from "../../../i18n.js";
 
-const LENS_OF = { forest: "forest", crop: "farmland", pasture: "farmland", developed: "developed" };
+const LENS_OF = { forest: "forest", crop: "farmland", grass: "grassland", developed: "developed" };
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -15,7 +16,7 @@ export function mount(ctx) {
   const owner = w.raw.owner;
   const { states } = data.levels;
   if (!P) {
-    el.innerHTML = `<p class="adv-empty pad">world.json has no land-cover shares.</p>`;
+    el.innerHTML = `<p class="adv-empty pad">${tr("No land-cover data.")}</p>`;
     return {};
   }
 
@@ -40,15 +41,15 @@ export function mount(ctx) {
   const other = Math.max(0, 1 - LAND_KEYS.reduce((a, k) => a + share[k], 0));
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Forest", value: pct(share.forest, 0), sub: "of the land", color: LAND_COLOR.forest },
-    { label: "Farmland", value: pct(share.crop + share.pasture, 0), sub: "crops + pasture", color: LAND_COLOR.crop },
-    { label: "Built-up", value: pct(share.developed, 1), sub: "developed land", color: LAND_COLOR.developed },
+    { label: LAND_LABEL.forest, value: pct(share.forest, 0), sub: tr("of the land"), color: LAND_COLOR.forest },
+    { label: LAND_LABEL.grass, value: pct(share.grass, 0), sub: tr("Llanos savanna and cattle land"), color: LAND_COLOR.grass },
+    { label: LAND_LABEL.developed, value: pct(share.developed, 1), sub: tr("built-up land"), color: LAND_COLOR.developed },
   ]));
 
   // --- composition ----------------------------------------------------------------------------------------------
-  const cBody = section(el, { title: "What covers the country", kicker: "Lower 48", note: "Share of the land in each cover type (NLCD 2021, averaged over every hex). Hover a type to light up the hexes where it is the largest cover; click to keep them lit." });
+  const cBody = section(el, { title: tr("What covers the country"), kicker: "Colombia", note: tr("Share of the land in each cover type (ESA WorldCover 2021, averaged over every hex). Hover a type to light up the hexes where it is the largest cover; click to keep them lit.") });
   let pinned = null;
-  const parts = [...LAND_KEYS.map((k) => ({ key: k, label: LAND_LABEL[k], value: share[k], color: LAND_COLOR[k], text: pct(share[k]) })), { key: "other", label: "Other (barren rock, sand, ice)", value: other, color: "#6c6358", text: pct(other) }].sort((a, b) => (a.key === "other") - (b.key === "other") || b.value - a.value);
+  const parts = [...LAND_KEYS.map((k) => ({ key: k, label: LAND_LABEL[k], value: share[k], color: LAND_COLOR[k], text: pct(share[k]) })), { key: "other", label: tr("Other (bare ground, snow)"), value: other, color: "#6c6358", text: pct(other) }].sort((a, b) => (a.key === "other") - (b.key === "other") || b.value - a.value);
   const domHighlight = (k, dim = true) => (dominant.has(k) ? { cells: new Set(dominant.get(k)), dimOthers: dim, color: LAND_COLOR[k] } : null);
   const sb = shareBar(cBody, {
     parts,
@@ -60,7 +61,7 @@ export function mount(ctx) {
   cBody.appendChild(pinInfo);
   const lensRow = document.createElement("div");
   lensRow.className = "adv-row";
-  for (const [id, label] of [["forest", "Forest lens"], ["farmland", "Farmland lens"], ["developed", "Built-up lens"]]) {
+  for (const [id, label] of [["forest", tr("Forest lens")], ["grassland", tr("Savanna lens")], ["farmland", tr("Cropland lens")], ["developed", tr("Built-up lens")]]) {
     const b = lensButton(app, id, label);
     if (b) lensRow.appendChild(b);
   }
@@ -72,8 +73,8 @@ export function mount(ctx) {
     if (!k) { pinInfo.innerHTML = ""; return; }
     const n = dominant.get(k).length;
     const lens = LENS_OF[k] && app.lensById.get(LENS_OF[k]);
-    pinInfo.innerHTML = `<b>${esc(LAND_LABEL[k])}</b> is the largest cover on <b>${int(n)}</b> hexes (${pct(n / cells, 0)} of the land hexes) and covers ${pct(share[k])} of all land.
-      ${lens ? `<button type="button" class="adv-mini" data-lens="${lens.id}">Show the ${esc(lens.name)} lens</button>` : ""}${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+    pinInfo.innerHTML = `${tr("<b>{what}</b> is the largest cover on <b>{n}</b> hexes ({p} of the land hexes) and covers {s} of all land.", { what: esc(LAND_LABEL[k]), n: int(n), p: pct(n / cells, 0), s: pct(share[k]) })}
+      ${lens ? `<button type="button" class="adv-mini" data-lens="${lens.id}">${esc(tr("Show the {name} lens", { name: lens.name }))}</button>` : ""}${frameBtn()}<button type="button" class="adv-mini" data-clear>${tr("Clear")}</button>`;
   }
   pinInfo.addEventListener("click", (e) => {
     if (e.target.closest("[data-clear]")) pin(null);
@@ -82,7 +83,7 @@ export function mount(ctx) {
   });
 
   // --- per state ------------------------------------------------------------------------------------------------
-  const sBody = section(el, { title: "The states' make-up", note: "Each state's land by cover type. Sort by any cover; hover a state to outline it, click to open it." });
+  const sBody = section(el, { title: tr("The departments' make-up"), note: tr("Each department's land by cover type. Sort by any cover; hover a department to outline it, click to open it.") });
   const stRows = states.rows.filter((r) => LAND_KEYS.some((k) => fin(r.v[`land_${k}`])));
   const comp = (r) => `<span class="adv-minibar">${LAND_KEYS.map((k) => {
     const v = r.v[`land_${k}`];
@@ -91,26 +92,26 @@ export function mount(ctx) {
   const domOf = (r) => LAND_KEYS.reduce((b, k) => ((r.v[`land_${k}`] ?? -1) > (r.v[`land_${b}`] ?? -1) ? k : b), LAND_KEYS[0]);
   let sortKey = "forest";
   const colsFor = (k) => [
-    { key: "name", label: "State", align: "l", width: "minmax(0,1.1fr)", value: (r) => r.name, text: (r) => r.name },
-    { key: "comp", label: "Land", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.v[`land_${k}`], html: comp, title: `Sort by ${LAND_LABEL[k].toLowerCase()}` },
+    { key: "name", label: tr("Department"), align: "l", width: "minmax(0,1.1fr)", value: (r) => r.name, text: (r) => r.name },
+    { key: "comp", label: tr("Land"), align: "l", width: "minmax(0,1.6fr)", value: (r) => r.v[`land_${k}`], html: comp, title: tr("Sort by {what}", { what: LAND_LABEL[k].toLowerCase() }) },
     { key: "share", label: LAND_LABEL[k], value: (r) => r.v[`land_${k}`], html: (r) => `<span class="dot" style="background:${LAND_COLOR[k]}"></span>${pct(r.v[`land_${k}`], 0)}` },
-    { key: "dom", label: "Largest", align: "l", width: "minmax(0,.9fr)", value: (r) => LAND_LABEL[domOf(r)], text: (r) => LAND_LABEL[domOf(r)] },
+    { key: "dom", label: tr("Largest"), align: "l", width: "minmax(0,.9fr)", value: (r) => LAND_LABEL[domOf(r)], text: (r) => LAND_LABEL[domOf(r)] },
   ];
   const sortSeg = document.createElement("div");
   sortSeg.className = "adv-row";
   sBody.appendChild(sortSeg);
   segmented(sortSeg, {
-    label: "Sort by", value: sortKey,
-    options: LAND_KEYS.map((k) => ({ value: k, label: LAND_LABEL[k].replace(" & hay", "").replace(" & desert", "") })),
+    label: tr("Sort by"), value: sortKey,
+    options: LAND_KEYS.map((k) => ({ value: k, label: LAND_LABEL[k].split(/ & | y /)[0] })),
     onChange: (k) => { sortKey = k; table.setColumns(colsFor(k), { key: "share", dir: "desc" }); drawShape(); },
   });
   let shape = "table";
-  segmented(sortSeg, { label: "Show as", value: shape, options: [{ value: "table", label: "Table" }, { value: "grid", label: "Grid" }], onChange: (v) => { shape = v; drawShape(); } });
+  segmented(sortSeg, { label: tr("Show as"), value: shape, options: [{ value: "table", label: tr("Table") }, { value: "grid", label: tr("Grid") }], onChange: (v) => { shape = v; drawShape(); } });
   const tableHost = document.createElement("div");
   const gridHost = document.createElement("div");
   sBody.append(tableHost, gridHost);
   const table = createTable(tableHost, {
-    caption: "Land cover by state", rank: true, maxHeight: 320, rows: stRows, columns: colsFor(sortKey), sort: { key: "share", dir: "desc" },
+    caption: tr("Land cover by department"), rank: true, maxHeight: 320, rows: stRows, columns: colsFor(sortKey), sort: { key: "share", dir: "desc" },
     onHover: (r) => link.hover(r ? rowsHighlight(states, [r]) : null),
     onClick: (r) => states.focus(r),
   });
@@ -137,31 +138,30 @@ export function mount(ctx) {
   }
   drawShape();
 
-  // --- who works the land ---------------------------------------------------------------------------------------
+  // --- the primary economy ---------------------------------------------------------------------------------------
   const food = app.data.nation.yields?.find((y) => y.key === "food");
-  const fBody = section(el, { title: "Who works the land", note: `${esc(food?.description || "Workers in agriculture, forestry, fishing & hunting.")} Ranked by share of the employed.` });
+  const fBody = section(el, { title: tr("Living off the land"), note: `${esc(food?.description || "")} ${tr("Ranked by share of value added.")}` });
   const fHost = document.createElement("div");
   let fLevel = "states";
-  segmented(fBody, { label: "Areas", value: fLevel, options: [{ value: "states", label: "States" }, { value: "metros", label: "Metros" }], onChange: (v) => { fLevel = v; drawFood(); } });
+  segmented(fBody, { label: tr("Areas"), value: fLevel, options: [{ value: "states", label: tr("Departments") }, { value: "metros", label: tr("Cities") }], onChange: (v) => { fLevel = v; drawFood(); } });
   fBody.appendChild(fHost);
   function drawFood() {
     fHost.innerHTML = "";
     const lv = data.levels[fLevel];
-    const list = topBy(lv.rows, (r) => ratio(r.v.y_food, r.v.employed), { n: 10, min: fLevel === "metros" ? 100000 : 0 });
+    const list = topBy(lv.rows, (r) => r.v.primary_share, { n: 10 });
     barList(fHost, {
-      rank: true, ariaLabel: "Farm, forestry and fishing workers",
-      rows: list.map((x) => ({ key: x.r.key, label: x.r.name, sub: `${count3(x.r.v.y_food)} workers`, value: x.v, text: pct(x.v), color: food?.color, row: x.r })),
+      rank: true, ariaLabel: tr("Primary activities"),
+      rows: list.map((x) => ({ key: x.r.key, label: x.r.name, sub: money(x.r.v.va_primary), value: x.v, text: pct(x.v), color: food?.color, row: x.r })),
       onHover: (r) => link.hover(r ? rowsHighlight(lv, [r.row]) : null),
       onClick: (r) => lv.focus(r.row),
     });
-    if (fLevel === "metros") fHost.insertAdjacentHTML("beforeend", `<p class="adv-note">Metros of 100K+ people.</p>`);
   }
   drawFood();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["nlcd", "acs_1yr"], [
-    "Land cover is NLCD 2021 resampled to about 2 km, so small features (a river valley's farms, a small town) blur into their surroundings.",
-    "Grassland includes lawns and parks (NLCD developed open space); built-up counts only low to high-intensity development.",
-    "Farm workers are counted where they live (ACS) and include forestry and fishing.",
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["landcover", "dane_value_added"], [
+    tr("Land cover is ESA WorldCover 2021 read at about 1 km, so small features (a valley's farms, a small town) blur into their surroundings."),
+    tr("WorldCover counts cattle pasture as grassland and many tree crops (coffee, plantain, oil palm) as tree cover, so cropland looks smaller than it is."),
+    tr("Primary value added includes mining and oil, so Casanare, Meta and La Guajira lead for their wells and mines, not their farms."),
   ]));
 
   return {
