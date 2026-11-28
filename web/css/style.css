@@ -75,6 +75,7 @@ svg.icon { display: inline-block; flex: none; }
 .btn:hover { background: linear-gradient(180deg, #4a6584, #2b4057); }
 .btn[aria-expanded="true"] { background: linear-gradient(180deg, #5a4a24, #3a2f15); }
 .btn-icon { padding: 4px 7px; }
+a.btn { text-decoration: none; }
 
 /* search */
 .search { position: relative; display: flex; align-items: center; flex: 0 1 230px; min-width: 150px; }
@@ -443,6 +444,8 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 #topbar::-webkit-scrollbar { display: none; }
 /* The "Turn" label is the first thing to go when the bar is short of room (it needs about 1360px). */
 @media (max-width: 1380px) { .turn { display: none; } }
+/* The GitHub button costs ~36px: the Share label gives way before the Almanac one. */
+@media (max-width: 1500px) { #btn-share .lbl { display: none; } #btn-share { padding: 4px 7px; } }
 @media (max-width: 1200px) {
   #topbar { gap: 12px; }
   .yields { gap: 10px; }

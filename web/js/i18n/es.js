@@ -18,6 +18,8 @@ export const ES = {
   "Share: copy a link or download an image": "Compartir: copiar un enlace o descargar una imagen",
   "Keyboard and mouse help": "Ayuda de teclado y ratón",
   "Help (?)": "Ayuda (?)",
+  "Source code on GitHub": "Código fuente en GitHub",
+  "Source code on GitHub (open source, MIT)": "Código fuente en GitHub (código abierto, MIT)",
   "Open the Almanac": "Abrir el Almanaque",
   "What every number means and where it comes from": "Qué significa cada número y de dónde sale",
   "Hex map of Colombia": "Mapa hexagonal de Colombia",
