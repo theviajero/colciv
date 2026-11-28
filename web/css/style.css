@@ -554,3 +554,4 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .lang-btn + .lang-btn { border-left: 1px solid rgba(201, 164, 92, 0.35); }
 .lang-btn.on { background: rgba(201, 164, 92, 0.25); color: #f8f0d8; }
 .lang-btn:focus-visible { outline: 2px solid #f2c94c; outline-offset: -2px; }
+.cp-members { font-size: 12px; line-height: 1.4; margin: 6px 0 0; }

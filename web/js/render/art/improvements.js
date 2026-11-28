@@ -258,7 +258,7 @@ function inkStroke(g, upx, wPx = 1.1, col = "rgba(28,20,10,.9)") {
 /** 0: 100M+ short tons, 1: 25–100M, 2: under 25M (the research's tonnage tiers). */
 export function portTier(p) {
   const t = p?.tons;
-  return t == null ? 2 : t >= 1e8 ? 0 : t >= 2.5e7 ? 1 : 2;
+  return t == null ? 2 : t >= 3e7 ? 0 : t >= 1e7 ? 1 : 2; // Colombian port zones (tonnes): Cartagena, Ciénaga, Morrosquillo lead
 }
 
 /**

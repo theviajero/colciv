@@ -1,6 +1,11 @@
 // Spanish UI strings, keyed by the English text used in the code (see ../i18n.js). Keep keys exactly as written in
 // the t("...") calls, placeholders ({name}) included.
+import { ES_CITYVIEW } from "./es-cityview.js";
+import { ES_ADVISORS } from "./es-advisors.js";
+
 export const ES = {
+  ...ES_CITYVIEW,
+  ...ES_ADVISORS,
   // shell, index.html
   "colciv — Colombia as a strategy game": "colciv — Colombia como un juego de estrategia",
   "Colombia": "Colombia",

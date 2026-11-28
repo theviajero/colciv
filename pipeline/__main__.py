@@ -161,7 +161,11 @@ def cmd_list():
 
 def cmd_serve(port=8765):
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(WEB))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as srv:
+
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 128  # the default (5) drops connections when the browser loads ~80 modules at once
+
+    with Server(("127.0.0.1", port), handler) as srv:
         print(f"serving web/ at http://127.0.0.1:{port}")
         srv.serve_forever()
 

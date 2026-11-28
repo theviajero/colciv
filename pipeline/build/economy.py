@@ -19,7 +19,7 @@ from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, write_web
 
-REQUIRES = ["_world", "boundaries", "dane_population", "dane_value_added", "divipola", "dane_poverty"]
+REQUIRES = ["_world", "boundaries", "dane_population", "dane_value_added", "divipola", "dane_poverty", "snies", "internet"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "_economy"]
 OPTIONAL = ["snies", "internet"]
 
