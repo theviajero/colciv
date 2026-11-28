@@ -213,8 +213,15 @@ export const ES = {
   "Relief": "Relieve",
   "Residents, DANE population projections (CNPV 2018 base).": "Habitantes, proyecciones de población del DANE (base CNPV 2018).",
   "Resources": "Recursos",
-  "San Andrés is in the national total but not on the map.": "San Andrés está en el total nacional pero no en el mapa.",
+  "San Andrés is in every national total; it is drawn in an inset, not at scale.":
+    "San Andrés está en todos los totales nacionales; se dibuja en un recuadro, no a escala.",
   "Scale": "Escala",
+  "Island department": "Departamento insular",
+  "Island municipalities": "Municipios insulares",
+  "Island territory of Colombia, drawn at a larger scale. Click to see its data.":
+    "Territorio insular de Colombia, dibujado a mayor escala. Clic para ver sus datos.",
+  "Drawn at a larger scale; 700 km north-west of the coast. {v}":
+    "Dibujado a mayor escala; a 700 km al noroeste de la costa. {v}",
   "Secondary: industry, construction & utilities": "Secundarias: industria, construcción y servicios públicos",
   "Share of people in multidimensional poverty, Censo 2018: the population-weighted average of the municipal IPM.": "Proporción de personas en pobreza multidimensional, Censo 2018: el promedio del IPM municipal ponderado por población.",
   "Share of the area's value added in this activity ÷ Colombia's share ({p}); cities of {n}+ people.": "Proporción del valor agregado del área en esta actividad ÷ la de Colombia ({p}); ciudades de {n}+ habitantes.",

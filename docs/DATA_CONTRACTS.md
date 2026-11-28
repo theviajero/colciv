@@ -335,8 +335,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   or a `suppressed` count).
 * Rules that pick things (districts, wonders, routes) are published inside the file as text (`rule` / `rules`) so the UI
   and the Almanac can quote them.
-* **Loading** (browser): `infrastructure`, `military`, `wonders`, `trade` load eagerly right after the first frame (keep
-  each **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
+* **Loading** (browser): `infrastructure`, `military`, `wonders`, `trade`, `insets` load eagerly right after the first
+  frame (keep each **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
 
 ### citizens.json (lazy)
 
@@ -727,6 +727,36 @@ Built by `pipeline/build/disasters.py` from the sources `fema_declarations` (`pi
 NOAA events span many states: never add state costs together into a national figure (use `national`). The shared
 helper `disasters.county_declarations(fema_interim, geoids)` gives the per-county counts used by the `disasters` lens,
 the counties.json column and this file, so the three always agree.
+
+### insets.json (eager)
+
+San Andrés, Providencia y Santa Catalina (department `88`), which lie 700 km off the coast and are left off the hex
+map, redrawn at SCALE× their size (3×) inside a box of open sea at the north-west (see `pipeline/build/insets.py`). Loaded eagerly with
+`app.loadData("insets")` by the map layers; the layer (`web/js/ext/layers/inset.js`) draws the box at world
+co-ordinates and its click opens a card. This file is the one optional file that does **not** follow the site/cell
+rules above: it is geometry + department-style figures (money in current pesos, shares 0..1), not a list of cell sites.
+
+```jsonc
+{
+  "vintage": "DANE 2025 · value added 2024p",
+  "insets": [{
+    "id": "88",
+    "name": "San Andrés y Providencia",               // drawn on the map, above the box
+    "official": "San Andrés, Providencia y Santa Catalina",
+    "i18n": { "es": { "name": "…", "official": "…" } },
+    "box": { "x": 60, "y": 60, "w": 174, "h": 345 },  // km top-left + size; every hex under it is open sea
+    "polygons": [[[x, y], …]],                        // island rings, world km, all inside the box
+    "population": 63438,                              // DANE projections 2025, 88001 + 88564
+    "gdp": 2321777244432, "gdp_year": 2024,           // DANE municipal value added,current pesos
+    "gdp_per_capita": 36599156,
+    "ipm": 0.165, "nbi": 0.1486,                      // Censo 2018, weighted by 2018 population
+    "municipalities": [{
+      "geoid": "88001", "name": "San Andrés", "population": 57118,
+      "label": { "x": 159.7, "y": 396 }               // where the name is drawn (world km, scaled into the box)
+    }, { … "88564" Providencia … }]
+  }]
+}
+```
 
 ## sources.json
 

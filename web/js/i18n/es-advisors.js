@@ -493,8 +493,8 @@ export const ES_ADVISORS = {
   "Columns marked ≈ are population-weighted means of municipal values: a fair guide, not the area's own figure. Poverty (IPM, NBI) for cities and departments is computed the same way.":
     "Las columnas marcadas con ≈ son promedios de valores municipales ponderados por población: una buena guía, no la cifra propia del área. La pobreza (IPM, NBI) de ciudades y departamentos se calcula igual.",
   "Population is {v}; value added is DANE municipal value added, counted where the work is done.": "La población es {v}; el valor agregado es el valor agregado municipal del DANE, contado donde se hace el trabajo.",
-  "San Andrés, Providencia y Santa Catalina are not on the hex map; they are in the department and municipality tables.":
-    "San Andrés, Providencia y Santa Catalina no están en el mapa de hexágonos; sí están en las tablas de departamentos y municipios.",
+  "San Andrés, Providencia y Santa Catalina are drawn in the inset at a larger scale; the tables here cover the on-map departments and municipalities.":
+    "San Andrés, Providencia y Santa Catalina se dibujan en el recuadro a mayor escala; las tablas aquí cubren los departamentos y municipios del mapa.",
   "{n} small municipalities are smaller than one hex: they are in the table and chart but cannot be outlined on the map.":
     "{n} municipios pequeños son menores que un hexágono: están en la tabla y el gráfico pero no se pueden marcar en el mapa.",
   "{n} selected on the chart": "{n} seleccionados en el gráfico",

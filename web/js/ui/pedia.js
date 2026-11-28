@@ -34,7 +34,7 @@ export function initPedia(data) {
       <p>Continental Colombia is projected (Albers equal-area, centred on the country) and cut into ${g.cols}×${g.rows} hexes,
       each ${g.radius * 2} km corner to corner. Each hex belongs to the department and municipality under most of its sample
       points. Terrain comes from elevation and land-cover samples inside each hex. San Andrés, Providencia and Santa Catalina
-      lie 700 km offshore: they count in every national total but are not drawn.</p>
+      lie 700 km offshore: they count in every national total and are drawn in the inset at a larger scale.</p>
       <p><b>Cities</b> are the six legally constituted metropolitan areas (Valle de Aburrá, Barranquilla, Bucaramanga, Cúcuta,
       Centro Occidente and Valledupar), summed over their municipalities, plus every other municipality whose urban seat
       (cabecera) has at least 30,000 people. Bogotá is the Capital District alone.</p>`,
@@ -45,7 +45,7 @@ export function initPedia(data) {
       <p>La Colombia continental se proyecta (Albers de áreas iguales, centrada en el país) y se divide en ${g.cols}×${g.rows}
       hexágonos de ${g.radius * 2} km de esquina a esquina. Cada hexágono pertenece al departamento y al municipio que ocupan
       la mayoría de sus puntos de muestra. El terreno sale de muestras de elevación y cobertura dentro de cada hexágono.
-      San Andrés, Providencia y Santa Catalina están a 700 km de la costa: cuentan en todos los totales nacionales pero no se dibujan.</p>
+      San Andrés, Providencia y Santa Catalina están a 700 km de la costa: cuentan en todos los totales nacionales y se dibujan en el recuadro a mayor escala.</p>
       <p><b>Ciudades</b>: las seis áreas metropolitanas constituidas por ley (Valle de Aburrá, Barranquilla, Bucaramanga,
       Cúcuta, Centro Occidente y Valledupar), sumando sus municipios, y todos los demás municipios cuya cabecera tiene al
       menos 30.000 habitantes. Bogotá es solo el Distrito Capital.</p>`)}

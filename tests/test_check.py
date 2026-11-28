@@ -295,5 +295,95 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("hit by no sample" in m for m in self.levels(rep, "WARN")))
 
 
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web" / "data"
+DANE_POPULATION = ROOT / "data" / "interim" / "dane_population.json"
+DANE_VALUE_ADDED = ROOT / "data" / "interim" / "dane_value_added.json"
+DANE_POVERTY = ROOT / "data" / "interim" / "dane_poverty.json"
+
+# Water ids, mirrored from pipeline/build/world.py (LAND, OCEAN, COAST, LAKE = range(4)).
+_LAND, _OCEAN = 0, 1
+
+
+def _cells_under(world, box):
+    """The grid cells whose centre falls inside `box` (a km rectangle), like the builder's placement search."""
+    from pipeline.core.hexgrid import HexGrid
+
+    grid = HexGrid(**world["grid"])
+    x0, y0, x1, y1 = box["x"], box["y"], box["x"] + box["w"], box["y"] + box["h"]
+    return [i for i in range(grid.size)
+            if (lambda c, r: x0 <= grid.center(c, r)[0] <= x1 and y0 <= grid.center(c, r)[1] <= y1)(*grid.col_row(i))]
+
+
+class InsetsTest(unittest.TestCase):
+    """The San Andrés inset (Task 5): placement invariants, figures vs the interim data, and its check rule."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.world = json.loads((WEB / "world.json").read_text(encoding="utf-8"))
+        cls.insets = json.loads((WEB / "insets.json").read_text(encoding="utf-8")) if (WEB / "insets.json").exists() else None
+
+    def test_inset_box_is_all_sea(self):
+        """Every cell under the inset box is open ocean, at least one cell away from any land."""
+        self.assertIsNotNone(self.insets, "web/data/insets.json missing — run `uv run python -m pipeline build insets`")
+        from pipeline.core.hexgrid import HexGrid
+
+        grid = HexGrid(**self.world["grid"])
+        owner, water = self.world["owner"], self.world["water"]
+        for ins in self.insets["insets"]:
+            cells = _cells_under(self.world, ins["box"])
+            self.assertGreater(len(cells), 100, "the inset box must cover hundreds of hexes")
+            for i in cells:
+                self.assertEqual(owner[i], -1, f"cell {i} under the inset box is not open sea (owner {owner[i]})")
+                self.assertEqual(water[i], _OCEAN, f"cell {i} under the inset box is not ocean (water {water[i]})")
+                for nb in grid.neighbours(i):
+                    self.assertNotEqual(water[nb], _LAND, f"cell {i} under the inset box touches land at neighbour {nb}")
+
+    @unittest.skipUnless(all(p.exists() for p in (DANE_POPULATION, DANE_VALUE_ADDED, DANE_POVERTY)),
+                         "needs data/interim (git-ignored): run `pipeline process dane_population dane_value_added dane_poverty`")
+    def test_inset_figures_match_interim(self):
+        """The inset's figures are the same DANE numbers a department of 88001 + 88564 would get."""
+        self.assertIsNotNone(self.insets, "web/data/insets.json missing — run `uv run python -m pipeline build insets`")
+        popd = json.loads(DANE_POPULATION.read_text(encoding="utf-8"))["data"]["municipios"]
+        va = json.loads(DANE_VALUE_ADDED.read_text(encoding="utf-8"))["data"]
+        pov = json.loads(DANE_POVERTY.read_text(encoding="utf-8"))["data"]
+        codes = ["88001", "88564"]
+        year, va_year = 2025, va["year"]
+
+        def pop(code, y, part="total"):
+            return (popd.get(code, {}).get(part) or {}).get(str(y))
+
+        expected_pop = sum(pop(c, year) for c in codes)
+        expected_gdp = sum((va["groups"].get(c) or {}).get("total") or 0 for c in codes)
+        population_weighted = lambda key: sum((pov[key].get(c) or 0) * pop(c, 2018) for c in codes) / sum(pop(c, 2018) for c in codes)  # noqa: E731
+
+        ins = self.insets["insets"][0]
+        self.assertEqual(ins["id"], "88")
+        self.assertEqual(ins["population"], expected_pop)
+        self.assertEqual(ins["gdp"], expected_gdp)
+        self.assertEqual(ins["gdp_year"], va_year)
+        self.assertEqual(ins["gdp_per_capita"], round(expected_gdp / expected_pop))
+        self.assertEqual(ins["ipm"], round(population_weighted("ipm"), 4))
+        self.assertEqual(ins["nbi"], round(population_weighted("nbi"), 4))
+        self.assertEqual([m["geoid"] for m in ins["municipalities"]], codes)
+        for m, code in zip(ins["municipalities"], codes):
+            self.assertEqual(m["population"], pop(code, year))
+            self.assertIsInstance(m["label"], dict)
+
+    def test_check_insets_rejects_missing_box(self):
+        """pipeline/build/insets.check() FAILs an insets.json whose entry lacks a box."""
+        from pipeline.build import insets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            wd = Path(tmp)
+            (wd / "world.json").write_bytes((WEB / "world.json").read_bytes())
+            (wd / "insets.json").write_text(json.dumps({
+                "vintage": "x", "insets": [{"id": "88", "name": "n", "official": "o", "i18n": {"es": {}},
+                                            "polygons": [], "population": None, "gdp": None, "gdp_year": None,
+                                            "gdp_per_capita": None, "ipm": None, "nbi": None, "municipalities": []}]}))
+            lines = insets.check(wd)
+        self.assertTrue(any(level.upper() == "FAIL" and "box" in message for level, message in lines))
+
+
 if __name__ == "__main__":
     unittest.main()
