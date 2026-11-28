@@ -2,7 +2,7 @@
   {
     "id": "pop_national_2025",
     "source": "dane_ages",
-    "label": "Population 2025, DANE projections, all municipalities incl. San Andrés (codes 88001, 88564)",
+    "label": "Population 2025, DANE projections, all municipalities incl. San Andrés (code 88)",
     "value": 53057212,
     "unit": "people",
     "year": 2025
@@ -10,7 +10,7 @@
   {
     "id": "pop_national_nation_json_2025",
     "source": "dane_population",
-    "label": "Population 2025 as totalled in nation.json: DANE projections, EXCLUDING San Andrés (88), although nation.json's note says it is included",
+    "label": "Population 2025 as totalled in nation.json (national scope): DANE projections, EXCLUDING San Andrés (code 88)",
     "value": 52993774,
     "unit": "people",
     "year": 2025
@@ -18,7 +18,7 @@
   {
     "id": "pop_bogota_2025",
     "source": "dane_population",
-    "label": "Population 2025, DANE projections, Bogotá D.C. (municipality 11001)",
+    "label": "Population 2025, DANE projections, Bogotá (municipality 11001; cities.json)",
     "value": 7942867,
     "unit": "people",
     "year": 2025
@@ -26,31 +26,39 @@
   {
     "id": "municipalities_count",
     "source": "divipola",
-    "label": "Municipalities drawn on the hex map (DIVIPOLA codes in counties.json); excludes San Andrés' 2 and municipality 27493, which DANE has but the map does not",
+    "label": "Municipalities drawn on the map: 1120 DIVIPOLA codes in counties.json (San Andrés, code 88, is not on the map)",
     "value": 1120,
-    "unit": "municipalities",
+    "unit": "count",
     "year": null
   },
   {
     "id": "departments_count",
     "source": "boundaries",
-    "label": "Departments on the hex map incl. Bogotá D.C., excl. San Andrés (states.json)",
+    "label": "Departments drawn on the map: 32 entries in states.json, incl. Bogotá D.C., excl. San Andrés (code 88)",
     "value": 32,
-    "unit": "departments",
-    "year": null
+    "unit": "count",
+    "year": 2020
   },
   {
     "id": "va_national_2024",
     "source": "dane_value_added",
-    "label": "Municipal value added 2024 (provisional), all municipalities excl. San Andrés, current COP",
+    "label": "Municipal value added 2024 (provisional), national scope: all municipalities excl. San Andrés, current COP",
     "value": 1548652222755560,
+    "unit": "COP",
+    "year": 2024
+  },
+  {
+    "id": "va_bogota_2024",
+    "source": "dane_value_added",
+    "label": "Municipal value added 2024 (provisional), Bogotá, current COP",
+    "value": 380198134835706,
     "unit": "COP",
     "year": 2024
   },
   {
     "id": "ipm_bogota_2018",
     "source": "dane_poverty",
-    "label": "Multidimensional poverty index (IPM), Bogotá D.C., Censo 2018, share of population (0-1)",
+    "label": "Multidimensional poverty index (IPM), Bogotá, Censo 2018, share of population (0-1)",
     "value": 0.09,
     "unit": "share 0-1",
     "year": 2018
@@ -58,7 +66,7 @@
   {
     "id": "ipm_national_2018",
     "source": "dane_poverty",
-    "label": "Multidimensional poverty index (IPM), nation excl. San Andrés, Censo 2018, share of population (0-1)",
+    "label": "Multidimensional poverty index (IPM), national scope excl. San Andrés, Censo 2018, share of population (0-1)",
     "value": 0.2611,
     "unit": "share 0-1",
     "year": 2018
@@ -66,15 +74,15 @@
   {
     "id": "crude_bpd_national",
     "source": "oil_fields",
-    "label": "Crude oil production 2025, ANH fiscalised, sum of the mapped fields (63 on the map), barrels per day",
+    "label": "Crude oil production 2025, ANH fiscalised: sum over the 63 mapped fields (a mapped subset, not a national total), barrels per day",
     "value": 662012,
-    "unit": "barrels/day",
+    "unit": "bpd",
     "year": 2025
   },
   {
     "id": "plants_mw_total",
     "source": "power_plants",
-    "label": "Capacity of the power plants on the map, sum of MW (hydro, gas, coal, solar, wind; only sites above each type's threshold; no nuclear or battery; WRI 2021 + UPME renewables)",
+    "label": "Capacity of the 110 power sites on the map: sum of MW (hydro, gas, coal, solar, wind; only sites above each type's threshold; no nuclear or battery; mixed vintage, WRI 2021 + UPME)",
     "value": 18461.1,
     "unit": "MW",
     "year": null
@@ -88,27 +96,43 @@
     "year": 2025
   },
   {
+    "id": "airports_mapped_total",
+    "source": "airports",
+    "label": "Boarding passengers, sum over the 29 mapped airports (at least 50,000 each; a mapped subset, not a national total)",
+    "value": 43853614,
+    "unit": "passengers",
+    "year": 2025
+  },
+  {
     "id": "ports_tonnes_total",
     "source": "ports",
-    "label": "Tonnes moved 2025, sum of the 11 port zones on the map (the San Andrés zone is not on the map)",
+    "label": "Tonnes moved 2025, sum over the 11 port zones on the map (the San Andrés zone is not on the map)",
     "value": 174435179,
+    "unit": "tonnes",
+    "year": 2025
+  },
+  {
+    "id": "ports_cartagena_tonnes",
+    "source": "ports",
+    "label": "Tonnes moved 2025, Cartagena port zone (rank 1 of the 11 on the map)",
+    "value": 51461521,
     "unit": "tonnes",
     "year": 2025
   },
   {
     "id": "runap_pnn_count",
     "source": "runap",
-    "label": "National natural parks drawn on the map: the 10 largest by area from RUNAP, not the registry total",
+    "label": "National natural parks drawn on the map: 10 (the largest by area, per wonders.json rules; a subset, not the RUNAP registry total)",
     "value": 10,
-    "unit": "parks",
+    "unit": "count",
     "year": null
   },
   {
     "id": "unesco_count",
     "source": "wonders",
-    "label": "UNESCO World Heritage sites drawn on the map (wonders.json rule unesco; no UNESCO entry in sources.json)",
+    "label": "UNESCO World Heritage sites drawn on the map: 7 (wonders.json rule unesco). Cited as 'wonders' because no UNESCO entry exists in sources.json",
     "value": 7,
-    "unit": "sites",
+    "unit": "count",
     "year": null
   },
   {
@@ -138,7 +162,7 @@
   {
     "id": "internet_national",
     "source": "internet",
-    "label": "Fixed internet accesses per resident, nation excl. San Andrés (MinTIC 2026 Q2); accesses, not households",
+    "label": "Fixed internet accesses per resident, national scope excl. San Andrés (MinTIC, latest quarter); accesses, not households",
     "value": 0.2037,
     "unit": "accesses per resident",
     "year": 2026
@@ -146,17 +170,33 @@
   {
     "id": "students_national_2021",
     "source": "snies",
-    "label": "Higher-education students 2021 (SNIES enrolment), nation excl. San Andrés; the nation's science yield",
+    "label": "Higher-education students 2021 (SNIES enrolment), national scope excl. San Andrés; the nation's science yield",
     "value": 2446759,
+    "unit": "students",
+    "year": 2021
+  },
+  {
+    "id": "students_bogota_2021",
+    "source": "snies",
+    "label": "Higher-education students 2021 (SNIES enrolment), Bogotá; the city's science yield",
+    "value": 833565,
     "unit": "students",
     "year": 2021
   },
   {
     "id": "coal_mines_tonnes",
     "source": "mining",
-    "label": "Coal production of the 35 mapped mines, sum, tonnes per year (ANM 2025 royalties)",
+    "label": "Coal production of the 35 mapped mines, sum, tonnes per year (ANM royalties; a mapped subset, not a national total)",
     "value": 54887417,
     "unit": "tonnes/year",
+    "year": 2025
+  },
+  {
+    "id": "gold_mines_kg",
+    "source": "mining",
+    "label": "Gold production of the 27 mapped sites, sum, kg per year (ANM royalties; a mapped subset, not a national total)",
+    "value": 48208,
+    "unit": "kg/year",
     "year": 2025
   },
   {
@@ -172,23 +212,23 @@
     "source": "natural_earth",
     "label": "Rivers drawn on the map (Natural Earth 1:10m, clipped to the map)",
     "value": 34,
-    "unit": "rivers",
+    "unit": "count",
     "year": null
   },
   {
     "id": "roads_segments",
     "source": "natural_earth_roads",
-    "label": "Road segments drawn on the map (trunk roads, Natural Earth 1:10m; not kilometres)",
+    "label": "Road segments drawn on the map (trunk roads, Natural Earth 1:10m; segments, not kilometres)",
     "value": 286,
-    "unit": "segments",
+    "unit": "count",
     "year": null
   },
   {
     "id": "rail_segments",
     "source": "natural_earth_roads",
-    "label": "Rail segments drawn on the map (Natural Earth 1:10m; not kilometres)",
+    "label": "Rail segments drawn on the map (Natural Earth 1:10m; segments, not kilometres)",
     "value": 165,
-    "unit": "segments",
+    "unit": "count",
     "year": null
   },
   {
