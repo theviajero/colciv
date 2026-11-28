@@ -1,0 +1,9 @@
+// Cloudflare Worker that serves the static game in web/ (no server code).
+// Deploy: npx wrangler@4.169.0 deploy
+{
+  "name": "colciv",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./web"
+  }
+}

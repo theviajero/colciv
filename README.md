@@ -1,6 +1,6 @@
 # colciv: Colombia as a strategy game, built from real data
 
-*[Español más abajo](#español)*
+**Live:** https://colciv.theviajero.com · *[Español más abajo](#español)*
 
 A visualizer (not a game) that draws the **real** Colombia like a turn-based 4X strategy map, in **Spanish and
 English**. Hex terrain comes from elevation and land-cover data. Cities have yield banners built from DANE value added
@@ -26,6 +26,8 @@ upload anywhere. Rebuild the data from the publishers (downloads ~350 MB into `d
 uv run python -m pipeline all          # fetch → process → build → check
 uv run python -m unittest discover -s tests
 ```
+
+**Deploy:** `web/` is served as a static Cloudflare Worker (`wrangler.jsonc`): `npx wrangler@4.169.0 deploy`.
 
 The language comes from `?lang=`, then the ES | EN switch (remembered in the browser), then the browser language.
 
