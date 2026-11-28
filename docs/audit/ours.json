@@ -1,0 +1,218 @@
+[
+  {
+    "id": "pop_national_2025",
+    "source": "dane_ages",
+    "label": "Population 2025, DANE projections, all municipalities incl. San Andrés (codes 88001, 88564)",
+    "value": 53057212,
+    "unit": "people",
+    "year": 2025
+  },
+  {
+    "id": "pop_national_nation_json_2025",
+    "source": "dane_population",
+    "label": "Population 2025 as totalled in nation.json: DANE projections, EXCLUDING San Andrés (88), although nation.json's note says it is included",
+    "value": 52993774,
+    "unit": "people",
+    "year": 2025
+  },
+  {
+    "id": "pop_bogota_2025",
+    "source": "dane_population",
+    "label": "Population 2025, DANE projections, Bogotá D.C. (municipality 11001)",
+    "value": 7942867,
+    "unit": "people",
+    "year": 2025
+  },
+  {
+    "id": "municipalities_count",
+    "source": "divipola",
+    "label": "Municipalities drawn on the hex map (DIVIPOLA codes in counties.json); excludes San Andrés' 2 and municipality 27493, which DANE has but the map does not",
+    "value": 1120,
+    "unit": "municipalities",
+    "year": null
+  },
+  {
+    "id": "departments_count",
+    "source": "boundaries",
+    "label": "Departments on the hex map incl. Bogotá D.C., excl. San Andrés (states.json)",
+    "value": 32,
+    "unit": "departments",
+    "year": null
+  },
+  {
+    "id": "va_national_2024",
+    "source": "dane_value_added",
+    "label": "Municipal value added 2024 (provisional), all municipalities excl. San Andrés, current COP",
+    "value": 1548652222755560,
+    "unit": "COP",
+    "year": 2024
+  },
+  {
+    "id": "ipm_bogota_2018",
+    "source": "dane_poverty",
+    "label": "Multidimensional poverty index (IPM), Bogotá D.C., Censo 2018, share of population (0-1)",
+    "value": 0.09,
+    "unit": "share 0-1",
+    "year": 2018
+  },
+  {
+    "id": "ipm_national_2018",
+    "source": "dane_poverty",
+    "label": "Multidimensional poverty index (IPM), nation excl. San Andrés, Censo 2018, share of population (0-1)",
+    "value": 0.2611,
+    "unit": "share 0-1",
+    "year": 2018
+  },
+  {
+    "id": "crude_bpd_national",
+    "source": "oil_fields",
+    "label": "Crude oil production 2025, ANH fiscalised, sum of the mapped fields (63 on the map), barrels per day",
+    "value": 662012,
+    "unit": "barrels/day",
+    "year": 2025
+  },
+  {
+    "id": "plants_mw_total",
+    "source": "power_plants",
+    "label": "Capacity of the power plants on the map, sum of MW (hydro, gas, coal, solar, wind; only sites above each type's threshold; no nuclear or battery; WRI 2021 + UPME renewables)",
+    "value": 18461.1,
+    "unit": "MW",
+    "year": null
+  },
+  {
+    "id": "airport_pax_eldorado",
+    "source": "airports",
+    "label": "Boarding passengers 2025 at El Dorado (BOG), Bogotá, Aerocivil origin-destination data",
+    "value": 19162537,
+    "unit": "passengers",
+    "year": 2025
+  },
+  {
+    "id": "ports_tonnes_total",
+    "source": "ports",
+    "label": "Tonnes moved 2025, sum of the 11 port zones on the map (the San Andrés zone is not on the map)",
+    "value": 174435179,
+    "unit": "tonnes",
+    "year": 2025
+  },
+  {
+    "id": "runap_pnn_count",
+    "source": "runap",
+    "label": "National natural parks drawn on the map: the 10 largest by area from RUNAP, not the registry total",
+    "value": 10,
+    "unit": "parks",
+    "year": null
+  },
+  {
+    "id": "unesco_count",
+    "source": "wonders",
+    "label": "UNESCO World Heritage sites drawn on the map (wonders.json rule unesco; no UNESCO entry in sources.json)",
+    "value": 7,
+    "unit": "sites",
+    "year": null
+  },
+  {
+    "id": "highest_hex_m",
+    "source": "etopo",
+    "label": "Highest hex: maximum of the mean land elevation per hex (world.json elev), metres",
+    "value": 4207,
+    "unit": "m",
+    "year": null
+  },
+  {
+    "id": "highest_sample_m",
+    "source": "etopo",
+    "label": "Highest land sample in any hex (world.json elev_max), metres",
+    "value": 5166,
+    "unit": "m",
+    "year": null
+  },
+  {
+    "id": "median_age_2025",
+    "source": "dane_ages",
+    "label": "Median age 2025, DANE projections, all municipalities incl. San Andrés",
+    "value": 31.7,
+    "unit": "years",
+    "year": 2025
+  },
+  {
+    "id": "internet_national",
+    "source": "internet",
+    "label": "Fixed internet accesses per resident, nation excl. San Andrés (MinTIC 2026 Q2); accesses, not households",
+    "value": 0.2037,
+    "unit": "accesses per resident",
+    "year": 2026
+  },
+  {
+    "id": "students_national_2021",
+    "source": "snies",
+    "label": "Higher-education students 2021 (SNIES enrolment), nation excl. San Andrés; the nation's science yield",
+    "value": 2446759,
+    "unit": "students",
+    "year": 2021
+  },
+  {
+    "id": "coal_mines_tonnes",
+    "source": "mining",
+    "label": "Coal production of the 35 mapped mines, sum, tonnes per year (ANM 2025 royalties)",
+    "value": 54887417,
+    "unit": "tonnes/year",
+    "year": 2025
+  },
+  {
+    "id": "forest_share_hexes",
+    "source": "landcover",
+    "label": "Share of land hexes whose dominant land cover is forest (hex count, not area; ESA WorldCover 2021)",
+    "value": 0.6941,
+    "unit": "share 0-1",
+    "year": 2021
+  },
+  {
+    "id": "rivers_count",
+    "source": "natural_earth",
+    "label": "Rivers drawn on the map (Natural Earth 1:10m, clipped to the map)",
+    "value": 34,
+    "unit": "rivers",
+    "year": null
+  },
+  {
+    "id": "roads_segments",
+    "source": "natural_earth_roads",
+    "label": "Road segments drawn on the map (trunk roads, Natural Earth 1:10m; not kilometres)",
+    "value": 286,
+    "unit": "segments",
+    "year": null
+  },
+  {
+    "id": "rail_segments",
+    "source": "natural_earth_roads",
+    "label": "Rail segments drawn on the map (Natural Earth 1:10m; not kilometres)",
+    "value": 165,
+    "unit": "segments",
+    "year": null
+  },
+  {
+    "id": "dane_gdp_dept_national",
+    "source": "dane_gdp_dept",
+    "label": "No value: no web file carries departmental GDP by activity",
+    "value": null,
+    "unit": "",
+    "year": null
+  },
+  {
+    "id": "formal_work_national",
+    "source": "health_regime",
+    "label": "No value: the formality lens is per hex only; no national figure is written",
+    "value": null,
+    "unit": "",
+    "year": null
+  },
+  {
+    "id": "saber11_national",
+    "source": "saber11",
+    "label": "No value: the Saber 11 lens is per hex only; no national figure is written",
+    "value": null,
+    "unit": "",
+    "year": null
+  }
+]

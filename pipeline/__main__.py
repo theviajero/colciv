@@ -6,6 +6,7 @@
                          builders are skipped (--force rebuilds); --deps also runs
                          the upstream builders of the named ones
   check                  validate web/data/*.json and print a data-quality report
+  audit                  write docs/audit/ours.json: our headline figures per source (for the data-truth audit)
   all                    fetch + process + build everything, then check
   list                   show sources and builders
   serve                  serve web/ on http://127.0.0.1:8765
@@ -172,7 +173,7 @@ def cmd_serve(port=8765):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("command", choices=["fetch", "process", "build", "check", "all", "list", "serve", "package"])
+    p.add_argument("command", choices=["fetch", "process", "build", "check", "audit", "all", "list", "serve", "package"])
     p.add_argument("names", nargs="*")
     p.add_argument("--force", action="store_true", help="fetch: re-download even if cached; build: rebuild even if up to date")
     p.add_argument("--deps", action="store_true", help="build: also run upstream builders of the named ones")
@@ -188,6 +189,10 @@ def main(argv=None):
         cmd_build(a.names, a.force, a.deps)
     elif a.command == "check":
         sys.exit(cmd_check())
+    elif a.command == "audit":
+        from .audit import cmd_audit
+
+        cmd_audit()
     elif a.command == "all":
         cmd_fetch([], a.force)
         cmd_process([])
